@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* The interface has one light theme, so dark: utilities (used by the framework's pagination) need an explicit .dark class. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Sidebar states, set on <html> by the layout and resources/js/dashboard-shell.js. */
+@custom-variant rail {
+    @media (width >= 48rem) {
+        &:is(html[data-sidebar='collapsed'] *) {
+            @slot;
+        }
+    }
+}
+@custom-variant drawer-open (&:is(html[data-drawer='open'] *));
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* Semantic colours of the design system. */
+@theme {
+    --color-sidebar: #172b45;
+    --color-sidebar-active: var(--color-blue-600);
+    --color-canvas: #f5f7fa;
+    --color-surface: var(--color-white);
+    --color-ink: var(--color-slate-800);
+    --color-muted: var(--color-slate-600);
+    --color-line: var(--color-slate-200);
+    --color-field: var(--color-slate-400);
+    --color-accent: #087ea4;
+    --color-accent-strong: #06647f;
+    --color-on-accent: var(--color-white);
+    --color-danger: var(--color-red-700);
+    --color-success: var(--color-emerald-700);
+    --color-warning: var(--color-amber-700);
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        /* Keeps focused and invalid fields clear of the sticky header. */
+        scroll-padding-top: 6rem;
+    }
+}
+
+@layer components {
+    /* Submenus slide open where the browser supports animating to an automatic height. */
+    @media (prefers-reduced-motion: no-preference) {
+        [data-nav-section] {
+            interpolate-size: allow-keywords;
+
+            &::details-content {
+                height: 0;
+                overflow: clip;
+                transition:
+                    height 200ms,
+                    content-visibility 200ms allow-discrete;
+            }
+
+            &[open]::details-content {
+                height: auto;
+            }
+        }
+    }
+}
+
+/* Print the content only, with every table column on the paper. */
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    body {
+        background: none;
+    }
+
+    #sidebar,
+    [data-page] > header,
+    #content button,
+    #content a.btn {
+        display: none;
+    }
+
+    #content {
+        max-width: none;
+        padding: 0;
+        gap: 1rem;
+    }
+
+    #content section {
+        box-shadow: none;
+    }
+
+    #content .overflow-x-auto {
+        overflow: visible;
+    }
+
+    #content :is(th, td) {
+        min-width: 0;
+        padding: 0.375rem 0.5rem;
+        font-size: 0.75rem;
+        white-space: normal;
+    }
+
+    #content tr {
+        break-inside: avoid;
+    }
+
+    #content h2 {
+        break-after: avoid;
+    }
+}
+
+@utility field {
+    @apply min-h-10 w-full rounded-lg border border-field bg-surface px-3 py-2 text-sm text-ink focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-invalid:border-danger disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted;
+}
+
+@utility btn {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-field bg-surface px-4 py-2 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
+
+    &[aria-busy='true']::before {
+        @apply size-4 animate-spin rounded-full border-2 border-current border-r-transparent;
+        content: '';
+    }
+}
+
+@utility btn-primary {
+    @apply border-accent bg-accent text-on-accent hover:border-accent-strong hover:bg-accent-strong hover:text-on-accent;
+}
+
+@utility data-table {
+    @apply w-full text-left text-sm;
+
+    & th {
+        @apply border-b border-line px-3 first:pl-4 last:pr-4 py-3 font-medium whitespace-nowrap text-muted;
+    }
+
+    & thead th {
+        @apply bg-canvas;
+    }
+
+    & td {
+        @apply border-b border-line px-3 first:pl-4 last:pr-4 py-3 align-top;
+    }
+
+    & tbody tr:hover td {
+        @apply bg-canvas/60;
+    }
+
+    & tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    & tfoot td {
+        @apply border-t border-b-0;
+    }
+
+    /* Row actions stay in view while a wide table scrolls. */
+    & .actions {
+        @apply md:sticky md:right-0;
+    }
+
+    & tbody .actions {
+        @apply md:bg-surface;
+    }
+
+    & tbody tr:last-child .actions {
+        @apply rounded-br-xl;
+    }
+
+    & tbody tr:hover .actions {
+        @apply md:bg-canvas;
+    }
+
+    & tbody tr[data-editing] td {
+        @apply bg-sky-50;
+    }
+
+    & .numeric {
+        @apply text-right whitespace-nowrap tabular-nums;
+    }
+}
+
+@utility nav-link {
+    @apply relative flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white aria-[current=page]:bg-sidebar-active aria-[current=page]:font-medium aria-[current=page]:text-on-accent;
+}
+
+@utility menu-link {
+    @apply flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent;
+}
