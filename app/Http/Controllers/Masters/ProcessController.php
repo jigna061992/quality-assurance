@@ -70,6 +70,7 @@ class ProcessController extends Controller
     {
         return view('masters.processes.form', [
             'process' => $process,
+            'categories' => Process::whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'selectedTypeIds' => $process->machineTypes->modelKeys(),
             'machineGroups' => MachineGroup::with([
                 'machineTypes' => fn ($query) => $query->orderBy('code'),

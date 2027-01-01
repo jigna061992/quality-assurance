@@ -6,7 +6,7 @@
     <x-panel>
         <div class="relative overflow-x-auto">
             <table class="data-table">
-                <thead><tr><th scope="col">Work order</th><th scope="col">Product</th><th scope="col" class="numeric">Planned</th><th scope="col">Due date</th><th scope="col">Scheduled completion</th><th scope="col" class="numeric">Delay (days)</th><th scope="col">Order status</th><th scope="col">Warning</th></tr></thead>
+                <thead><tr><th scope="col">@term('Work order')</th><th scope="col">Product</th><th scope="col" class="numeric">Planned</th><th scope="col">Due date</th><th scope="col">Scheduled completion</th><th scope="col" class="numeric">Delay (days)</th><th scope="col">Order status</th><th scope="col">Warning</th></tr></thead>
                 <tbody>
                     @forelse ($rows as $row)
                         <tr>
@@ -20,7 +20,7 @@
                             <td class="min-w-64"><x-status-badge :status="$row['status']" /><p class="pt-1 text-xs text-muted">{{ implode(' ', $row['reasons']) }}</p></td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="py-10 text-center text-muted">No work order is late or due soon.</td></tr>
+                        <tr><td colspan="8" class="py-10 text-center text-muted">@term('No work order is late or due soon.')</td></tr>
                     @endforelse
                 </tbody>
             </table>

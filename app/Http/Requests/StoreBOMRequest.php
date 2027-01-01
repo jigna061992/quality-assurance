@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\CustomField;
 use App\Rules\PlainDecimal;
+use App\Support\CustomValues;
+use App\Support\OwnRecord;
 use App\Support\UnitConverter;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,7 +23,7 @@ class StoreBOMRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_id' => ['required', 'integer', Rule::exists('items', 'id')],
+            'product_id' => ['required', 'integer', OwnRecord::exists('items')],
             'version' => ['nullable', 'integer', 'between:1,999999'],
             ...$this->contentRules(),
         ];
@@ -40,6 +43,7 @@ class StoreBOMRequest extends FormRequest
             'unit' => $unit,
             'effective_date' => ['required', 'date_format:Y-m-d'],
             'description' => ['nullable', 'string', 'max:2000'],
+            ...CustomValues::rules(CustomField::BOM),
 
             'materials' => ['required', 'array', 'max:200'],
             'materials.*' => ['array'],
@@ -81,6 +85,7 @@ class StoreBOMRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            ...CustomValues::attributes(CustomField::BOM),
             'product_id' => 'product',
             'materials.*.item_id' => 'material',
             'materials.*.quantity' => 'quantity',

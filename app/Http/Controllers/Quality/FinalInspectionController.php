@@ -136,6 +136,7 @@ class FinalInspectionController extends Controller
             ...$quantities,
             'rework_step_id' => $original->rework_step_id,
             'notes' => $original->notes,
+            'custom_values' => $original->custom_values,
             'defects' => $original->defects->map(fn ($row): array => ['defect_id' => $row->defect_id, 'quantity' => Decimal::trim($row->quantity), 'reason' => $row->reason])->all(),
             'results' => $plan->items->mapWithKeys(fn ($item): array => [
                 $item->id => $results->get($item->parameter, new Collection)->where('type', $item->type)

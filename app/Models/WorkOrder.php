@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\WorkOrderPriority;
 use App\Enums\WorkOrderStatus;
 use App\Enums\WorkOrderType;
+use App\Models\Concerns\BelongsToIndustry;
 use Database\Factories\WorkOrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,11 +20,11 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * Status is deliberately not fillable: only WorkOrderService may change it, because every change
  * needs a status log.
  */
-#[Fillable(['order_type', 'customer_name', 'customer_order_number', 'product_id', 'bom_id', 'order_quantity', 'extra_quantity', 'planned_quantity', 'unit', 'start_date', 'due_date', 'priority', 'notes', 'created_by', 'updated_by'])]
+#[Fillable(['order_type', 'customer_name', 'customer_order_number', 'product_id', 'bom_id', 'order_quantity', 'extra_quantity', 'planned_quantity', 'unit', 'start_date', 'due_date', 'priority', 'notes', 'custom_values', 'created_by', 'updated_by'])]
 class WorkOrder extends Model
 {
     /** @use HasFactory<WorkOrderFactory> */
-    use HasFactory;
+    use BelongsToIndustry, HasFactory;
 
     /** Relations that ProductionFlow reads. */
     public const FLOW_RELATIONS = ['steps', 'productionEntries', 'lots.productionEntries', 'lots.inspections'];
@@ -47,6 +48,7 @@ class WorkOrder extends Model
             'priority' => WorkOrderPriority::class,
             'status' => WorkOrderStatus::class,
             'status_before_hold' => WorkOrderStatus::class,
+            'custom_values' => 'array',
         ];
     }
 

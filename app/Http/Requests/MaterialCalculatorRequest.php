@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\BomStatus;
-use Illuminate\Validation\Rule;
+use App\Support\OwnRecord;
 
 /**
  * The calculator page: opens empty, and calculates once a quantity is submitted.
@@ -20,7 +20,7 @@ class MaterialCalculatorRequest extends CalculateMaterialsRequest
 
         return [
             ...parent::rules(),
-            'bom_id' => ['required', 'integer', Rule::exists('boms', 'id')->where('status', BomStatus::Active->value)],
+            'bom_id' => ['required', 'integer', OwnRecord::exists('boms')->where('status', BomStatus::Active->value)],
         ];
     }
 

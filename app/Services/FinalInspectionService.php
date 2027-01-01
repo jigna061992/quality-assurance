@@ -129,7 +129,7 @@ class FinalInspectionService
             $needsApproval = in_array(false, array_column($results, 'passed'), true) && bccomp($data['accepted_quantity'], '0', 6) > 0;
 
             $inspection = $lot->inspectionHistory()->create([
-                ...Arr::only($data, ['accepted_quantity', 'rework_quantity', 'rejected_quantity', 'notes', 'photo_path', 'inspected_at', 'submission_key']),
+                ...Arr::only($data, ['accepted_quantity', 'rework_quantity', 'rejected_quantity', 'notes', 'custom_values', 'photo_path', 'inspected_at', 'submission_key']),
                 'work_order_id' => $order->id,
                 'inspection_plan_id' => $plan->id,
                 'status' => InspectionStatus::AwaitingApproval,

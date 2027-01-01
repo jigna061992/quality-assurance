@@ -7,6 +7,7 @@ use App\Enums\ItemType;
 use App\Enums\MaterialRequestStatus;
 use App\Enums\RecordStatus;
 use App\Models\Item;
+use App\Support\OwnRecord;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +20,7 @@ class StoreReceiptRequest extends StockMovementRequest
 
         return [
             ...Arr::except($this->movementRules(), 'entry_date'),
-            'item_id' => ['bail', 'required', 'integer', Rule::exists('items', 'id')->where('type', ItemType::Material->value)->where('status', RecordStatus::Active->value)],
+            'item_id' => ['bail', 'required', 'integer', OwnRecord::exists('items')->where('type', ItemType::Material->value)->where('status', RecordStatus::Active->value)],
             'batch_number' => ['required', 'string', 'max:100', Rule::unique('material_batches')->where('item_id', $itemId)],
             'received_quantity' => $this->quantityRules(),
             'received_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
@@ -27,7 +28,7 @@ class StoreReceiptRequest extends StockMovementRequest
             'supplier_name' => ['nullable', 'string', 'max:255'],
             'purchase_reference' => ['nullable', 'string', 'max:100'],
             'quality_status' => ['required', Rule::enum(BatchStatus::class)->only(BatchStatus::forReceiptBy($this->user()))],
-            'material_request_id' => ['bail', 'nullable', 'integer', Rule::exists('material_requests', 'id')
+            'material_request_id' => ['bail', 'nullable', 'integer', OwnRecord::exists('material_requests')
                 ->where('item_id', $itemId)
                 ->whereIn('status', array_column(MaterialRequestStatus::OPEN_FOR_RECEIPT, 'value'))],
         ];

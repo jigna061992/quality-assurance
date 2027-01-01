@@ -13,6 +13,8 @@
 
 return [
     'piece' => ['dimension' => 'count', 'factor' => '1'],
+    'packet' => ['dimension' => 'packet', 'factor' => '1', 'is_counted' => true],
+    'strip' => ['dimension' => 'strip', 'factor' => '1', 'is_counted' => true],
     'g' => ['dimension' => 'mass', 'factor' => '1'],
     'kg' => ['dimension' => 'mass', 'factor' => '1000'],
     'tonne' => ['dimension' => 'mass', 'factor' => '1000000'],

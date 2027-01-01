@@ -40,9 +40,9 @@ class SteelBracketProcessSeeder extends Seeder
         'SB-025' => ['Packing', '15', '0.50', 'Pack and label finished parts.'],
     ];
 
-    private const BATCH_PROCESSES = ['SB-020', 'SB-021'];
+    public const BATCH_PROCESSES = ['SB-020', 'SB-021'];
 
-    private const INSPECTION_PROCESSES = ['SB-001', 'SB-023', 'SB-024'];
+    public const INSPECTION_PROCESSES = ['SB-001', 'SB-023', 'SB-024'];
 
     public function run(): void
     {

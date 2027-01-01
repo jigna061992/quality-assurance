@@ -28,7 +28,7 @@
         </form>
         <div class="relative overflow-x-auto">
             <table class="data-table">
-                <thead><tr><th scope="col">Request</th><th scope="col">Material</th><th scope="col" class="numeric">Required</th><th scope="col" class="numeric">Shortage</th><th scope="col">Unit</th><th scope="col">Needed by</th><th scope="col">BOM</th><th scope="col">Requested by</th><th scope="col">Status</th></tr></thead>
+                <thead><tr><th scope="col">Request</th><th scope="col">Material</th><th scope="col" class="numeric">Required</th><th scope="col" class="numeric">Shortage</th><th scope="col">Unit</th><th scope="col">Needed by</th><th scope="col">@term('BOM')</th><th scope="col">Requested by</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                     @forelse ($materialRequests as $materialRequest)
                         <tr>

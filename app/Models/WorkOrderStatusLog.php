@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\WorkOrderStatus;
+use App\Models\Concerns\BelongsToIndustryOfParent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['from_status', 'to_status', 'reason', 'changed_by'])]
 class WorkOrderStatusLog extends Model
 {
+    use BelongsToIndustryOfParent;
+
     /**
      * @return array<string, string>
      */
@@ -38,5 +41,10 @@ class WorkOrderStatusLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by');
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'workOrder';
     }
 }

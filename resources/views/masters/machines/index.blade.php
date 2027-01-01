@@ -27,7 +27,7 @@
                     @forelse ($machines as $record)
                         <tr>
                             <td class="whitespace-nowrap">{{ $record->code }}</td>
-                            <td class="min-w-48">{{ $record->name }}<p class="text-xs text-muted">{{ $record->description }}</p></td>
+                            <td class="min-w-48">{{ $record->name }}<p class="text-xs text-muted">{{ $record->description }}</p>@if ($record->specifications)<p class="text-xs whitespace-pre-line text-muted">{{ $record->specifications }}</p>@endif</td>
                             <td>{{ $record->machineType->name }}</td>
                             <td>{{ $record->machineType->machineGroup->name }}</td>
                             <td class="whitespace-nowrap">{{ $record->capacity === null ? '–' : \App\Support\Decimal::trim($record->capacity).' '.$record->capacity_unit }}</td>

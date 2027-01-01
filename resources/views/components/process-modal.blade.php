@@ -6,7 +6,7 @@
         <div class="flex items-start justify-between gap-4 border-b border-line px-4 py-3 sm:px-6">
             <div>
                 <h2 id="process-modal-title" class="text-lg font-semibold">Add New Process</h2>
-                <p class="text-sm text-muted">Saved in the Process Master, so every BOM can use it. Fields marked{{ $required }} are required.</p>
+                <p class="text-sm text-muted">@term('Saved in the Process Master, so every BOM can use it.') Fields marked{{ $required }} are required.</p>
             </div>
             <button type="button" class="cursor-pointer rounded-lg p-2 text-muted hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-accent" data-modal-close><x-icon name="x" /><span class="sr-only">Close</span></button>
         </div>

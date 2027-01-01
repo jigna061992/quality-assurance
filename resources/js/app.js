@@ -4,12 +4,15 @@ import { initDashboardShell } from './dashboard-shell';
 import { initInspectionForm } from './inspection-form';
 import { initInspectionPlanForm } from './inspection-plan-form';
 import { initScheduleBoard } from './schedule-board';
+import { initOutwardForm } from './stock-outward';
 import { initReceiptForm } from './stock-receipt';
 import { initWorkOrderForm } from './work-order-form';
 
 document.querySelectorAll('[data-bom-form]').forEach(initBomForm);
 document.querySelectorAll('[data-calculator]').forEach(initCalculator);
 document.querySelectorAll('[data-receipt-form]').forEach(initReceiptForm);
+document.querySelectorAll('[data-outward-form]').forEach(initOutwardForm);
+document.querySelectorAll('[data-submit-on-change]').forEach((select) => select.addEventListener('change', () => select.value && select.form.requestSubmit()));
 document.querySelectorAll('[data-work-order-form]').forEach(initWorkOrderForm);
 document.querySelectorAll('[data-inspection-form]').forEach(initInspectionForm);
 document.querySelectorAll('[data-plan-lines]').forEach(initInspectionPlanForm);
@@ -60,4 +63,19 @@ document.querySelector('[data-machine-type-defaults]')?.addEventListener('change
     if (availability) {
         event.target.form.elements.availability.value = availability;
     }
+});
+
+document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', () => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    const isShown = input.type === 'text';
+    input.type = isShown ? 'password' : 'text';
+    button.textContent = isShown ? 'Show' : 'Hide';
+    button.setAttribute('aria-pressed', String(!isShown));
+}));
+
+// Show the module access of the role that is selected.
+document.querySelector('[data-role-select]')?.addEventListener('change', (event) => {
+    document.querySelectorAll('[data-role-access]').forEach((panel) => {
+        panel.hidden = panel.dataset.roleAccess !== event.target.value;
+    });
 });

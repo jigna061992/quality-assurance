@@ -3,11 +3,11 @@
 @php($mayMove = auth()->user()->can('work_orders.issue_material'))
 <x-layouts.app :title="'Material Issue '.$order->number()">
     <x-page-header :subtitle="$order->product->label().', '.Decimal::trim($order->planned_quantity).' '.$order->unit.' planned'">
-        <a href="{{ route('work-orders.show', $order) }}" class="btn">Work order details</a>
+        <a href="{{ route('work-orders.show', $order) }}" class="btn">@term('Work order details')</a>
     </x-page-header>
 
     @if ($order->isDraft())
-        <p class="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">Release the work order before issuing material.</p>
+        <p class="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">@term('Release the work order before issuing material.')</p>
     @endif
 
     @foreach ($rows as $row)
@@ -21,7 +21,9 @@
             </dl>
 
             @if ($canIssue && $mayMove && bccomp($row['remaining'], '0', 6) > 0)
-                @if ($item->batches->isEmpty())
+                @if (! $item->isActive())
+                    <p class="p-4 text-sm text-warning">This material is deactivated, so it cannot be issued.</p>
+                @elseif ($item->batches->isEmpty())
                     <p class="p-4 text-sm text-muted">The store has no accepted, unexpired stock of this material.</p>
                 @else
                     <form method="POST" action="{{ route('work-orders.materials.issue', [$order, $item]) }}" class="flex flex-col gap-4 border-b border-line p-4">

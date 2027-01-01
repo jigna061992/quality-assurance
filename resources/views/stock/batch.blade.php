@@ -61,7 +61,7 @@
                             <button class="btn">Record return</button>
                         </form>
                     @else
-                        <p class="p-4 text-sm text-muted">Nothing to return here. Material issued to a work order is returned on its Material Issue page.</p>
+                        <p class="p-4 text-sm text-muted">@term('Nothing to return here. Material issued to a work order is returned on its Material Issue page.')</p>
                     @endif
                 </x-panel>
                 <x-panel title="Adjust after a count">

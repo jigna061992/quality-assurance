@@ -23,19 +23,30 @@
                 <details class="group" data-nav-section @if ($isCurrentSection) open @endif>
                     <summary title="{{ $section['label'] }}" @class(['nav-link list-none rail:justify-center [&::-webkit-details-marker]:hidden', 'font-medium text-white rail:bg-sidebar-active' => $isCurrentSection])>
                         <x-icon :name="$section['icon']" />
-                        <span class="flex-1 whitespace-nowrap rail:sr-only">{{ $section['label'] }}</span>
+                        <span class="min-w-0 flex-1 rail:sr-only">{{ $section['label'] }}</span>
                         <x-icon name="chevron-down" size="size-4" class="transition-transform group-open:rotate-180 motion-reduce:transition-none rail:hidden" />
                     </summary>
                     <ul class="ml-5 flex flex-col gap-1 border-l border-white/15 py-1 pl-3 rail:hidden">
-                        @foreach ($section['items'] as $item)
-                            <li>
-                                <a href="{{ route($item['route']) }}" class="nav-link whitespace-nowrap" @if ($isCurrentSection && $current['item']['route'] === $item['route']) aria-current="page" @endif>
-                                    <span class="flex-1">{{ $item['label'] }}</span>
-                                    @if ($item['isPlanned'])
-                                        <span class="rounded-sm bg-white/10 px-1.5 text-[0.6875rem] font-normal text-slate-300">Soon</span>
-                                    @endif
-                                </a>
-                            </li>
+                        @foreach (collect($section['items'])->chunkWhile(fn ($item, $key, $chunk) => $item['group'] !== null && $item['group'] === $chunk->last()['group']) as $items)
+                            @php($group = $items->first()['group'])
+                            @if ($group === null)
+                                <x-sidebar-item :item="$items->first()" :is-current="$isCurrentSection && $current['item']['route'] === $items->first()['route']" />
+                            @else
+                                @php($isCurrentGroup = $isCurrentSection && $current['item']['group'] === $group)
+                                <li>
+                                    <details class="group/submenu" @if ($isCurrentGroup) open @endif>
+                                        <summary @class(['nav-link list-none [&::-webkit-details-marker]:hidden', 'font-medium text-white' => $isCurrentGroup])>
+                                            <span class="min-w-0 flex-1">{{ $group }}</span>
+                                            <x-icon name="chevron-down" size="size-4" class="transition-transform group-open/submenu:rotate-180 motion-reduce:transition-none" />
+                                        </summary>
+                                        <ul class="ml-3 flex flex-col gap-1 border-l border-white/15 py-1 pl-2">
+                                            @foreach ($items as $item)
+                                                <x-sidebar-item :item="$item" :is-current="$isCurrentSection && $current['item']['route'] === $item['route']" />
+                                            @endforeach
+                                        </ul>
+                                    </details>
+                                </li>
+                            @endif
                         @endforeach
                     </ul>
                 </details>

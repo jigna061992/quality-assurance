@@ -74,6 +74,24 @@ trait HasStock
     }
 
     /**
+     * Some usable stock, but below the minimum. Needs withStockLevels().
+     */
+    #[Scope]
+    protected function belowMinimum(Builder $query): Builder
+    {
+        return $query->whereRaw('coalesce(stock_usable, 0) > 0 and coalesce(stock_usable, 0) < items.minimum_stock');
+    }
+
+    /**
+     * No usable stock. Needs withStockLevels().
+     */
+    #[Scope]
+    protected function outOfStock(Builder $query): Builder
+    {
+        return $query->whereRaw('coalesce(stock_usable, 0) <= 0');
+    }
+
+    /**
      * How far the usable stock falls short of a required quantity.
      */
     public function shortageOf(string $requiredQuantity): string

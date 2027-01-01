@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BatchStatus;
+use App\Models\Concerns\BelongsToIndustry;
 use Database\Factories\MaterialBatchFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class MaterialBatch extends Model
 {
     /** @use HasFactory<MaterialBatchFactory> */
-    use HasFactory;
+    use BelongsToIndustry, HasFactory;
 
     public const EXPIRY_WARNING_DAYS = 30;
 

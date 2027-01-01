@@ -6,7 +6,7 @@
         <x-panel title="Waiting for the Quality Manager">
             <div class="relative overflow-x-auto">
                 <table class="data-table">
-                    <thead><tr><th scope="col">Inspection</th><th scope="col">Work order</th><th scope="col">Lot</th><th scope="col">Product</th><th scope="col" class="numeric">Inspected</th><th scope="col" class="numeric">To accept</th><th scope="col">Inspector</th><th scope="col" class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                    <thead><tr><th scope="col">Inspection</th><th scope="col">@term('Work order')</th><th scope="col">Lot</th><th scope="col">Product</th><th scope="col" class="numeric">Inspected</th><th scope="col" class="numeric">To accept</th><th scope="col">Inspector</th><th scope="col" class="actions"><span class="sr-only">Actions</span></th></tr></thead>
                     <tbody>
                         @foreach ($undecided as $inspection)
                             <tr>
@@ -29,7 +29,7 @@
     <x-panel title="Finished lots to inspect">
         <div class="relative overflow-x-auto">
             <table class="data-table">
-                <thead><tr><th scope="col">Work order</th><th scope="col">Lot</th><th scope="col">Product</th><th scope="col">Production completed</th><th scope="col" class="numeric">Produced</th><th scope="col" class="numeric">To inspect</th><th scope="col">Inspection plan</th><th scope="col">Status</th><th scope="col" class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">@term('Work order')</th><th scope="col">Lot</th><th scope="col">Product</th><th scope="col">Production completed</th><th scope="col" class="numeric">Produced</th><th scope="col" class="numeric">To inspect</th><th scope="col">Inspection plan</th><th scope="col">Status</th><th scope="col" class="actions"><span class="sr-only">Actions</span></th></tr></thead>
                 <tbody>
                     @forelse ($lots as $lot)
                         @php($plan = $plans->get($lot->item_id))

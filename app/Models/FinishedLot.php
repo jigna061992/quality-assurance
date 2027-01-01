@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InspectionStatus;
 use App\Enums\LotInspectionStatus;
+use App\Models\Concerns\BelongsToIndustryOfParent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['item_id', 'lot_number', 'batch_key', 'quantity', 'production_date', 'created_by', 'updated_by'])]
 class FinishedLot extends Model
 {
+    use BelongsToIndustryOfParent;
+
     /**
      * @return array<string, string>
      */
@@ -145,5 +148,10 @@ class FinishedLot extends Model
     private function sum(iterable $records, string $column): string
     {
         return collect($records)->reduce(fn (string $sum, Model $record): string => bcadd($sum, $record->{$column}, 6), '0');
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'workOrder';
     }
 }

@@ -14,7 +14,7 @@
         @foreach ($stages as [$label, $icon, $count])
             <li @class(['flex flex-1 items-center gap-3 rounded-lg border p-3 xl:flex-col xl:justify-center xl:text-center', 'border-accent/40 bg-accent/5' => $count !== null, 'border-dashed border-line' => $count === null])>
                 <x-icon :name="$icon" :class="$count !== null ? 'text-accent' : 'text-slate-400'" />
-                <span class="flex-1 text-sm font-medium xl:flex-none">{{ $label }}</span>
+                <span class="flex-1 text-sm font-medium xl:flex-none">@term($label)</span>
                 <span @class(['text-xl font-semibold' => $count !== null, 'text-xs text-muted' => $count === null])>{{ $count ?? 'No data yet' }}</span>
             </li>
             @unless ($loop->last)

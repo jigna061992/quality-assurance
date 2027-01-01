@@ -10,20 +10,7 @@
         'wastage_percent' => Decimal::trim($line->wastage_percent),
         'step_number' => $line->routingStep?->step_number,
     ])->all();
-    $stepRows = $isResubmission ? old('routing_steps', []) : $bom->routingSteps->map(fn ($step) => [
-        'id' => $step->id,
-        'step_number' => $step->step_number,
-        'process_id' => $step->process_id,
-        'process_name' => $step->process_name,
-        'machine_group_id' => $step->machine_group_id,
-        'machine_type_id' => $step->machine_type_id,
-        'machine_id' => $step->machine_id,
-        'setup_minutes' => Decimal::trim($step->setup_minutes),
-        'run_minutes_per_piece' => Decimal::trim($step->run_minutes_per_piece),
-        'batch_minutes' => Decimal::trim($step->batch_minutes),
-        'inspection_required' => $step->inspection_required,
-        'operation_description' => $step->operation_description,
-    ])->all();
+    $stepRows = $isResubmission ? old('routing_steps', []) : $bom->routingSteps->map(fn ($step) => $step->formValues())->all();
 
     if (! $isResubmission && ! $bom->exists) {
         $materialRows = [[]];
@@ -38,12 +25,12 @@
 
     @if ($errors->any())
         <div role="alert" class="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
-            The BOM was not saved. Correct the highlighted fields.
+            @term('The BOM was not saved. Correct the highlighted fields.')
             @foreach (['materials', 'routing_steps'] as $key)
-                @error($key) <p>{{ $message }}</p> @enderror
+                @error($key) <p>@term($message)</p> @enderror
             @endforeach
             @foreach ($errors->get('*.*.id') as $messages)
-                <p>{{ $messages[0] }}</p>
+                <p>@term($messages[0])</p>
             @endforeach
         </div>
     @endif
@@ -89,6 +76,7 @@
             <x-form-field label="Description" name="description" class="col-span-full">
                 <textarea class="field" id="description" name="description" rows="2" maxlength="2000">{{ old('description', $bom->description) }}</textarea>
             </x-form-field>
+            <x-custom-fields module="bom" :values="$bom->custom_values" class="xl:col-span-2" />
         </div>
     </x-panel>
 
@@ -102,7 +90,7 @@
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 text-sm">
                 <label for="planned-quantity" class="font-medium">Check stock for a planned quantity of</label>
                 <input class="field w-32" id="planned-quantity" inputmode="decimal" autocomplete="off" data-planned-quantity>
-                <span class="text-muted">Leave empty to use the base quantity. This is not saved, and a shortage never blocks the BOM.</span>
+                <span class="text-muted">@term('Leave empty to use the base quantity. This is not saved, and a shortage never blocks the BOM.')</span>
             </div>
         @endcan
         <div class="flex flex-col divide-y divide-line" data-rows="material">

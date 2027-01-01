@@ -1,6 +1,6 @@
 <div class="relative overflow-x-auto">
     <table class="data-table">
-        <thead><tr><th scope="col">Date</th>@if ($showOrder)<th scope="col">Work order</th>@endif<th scope="col">From</th><th scope="col">To</th><th scope="col">Reason</th><th scope="col">User</th></tr></thead>
+        <thead><tr><th scope="col">Date</th>@if ($showOrder)<th scope="col">@term('Work order')</th>@endif<th scope="col">From</th><th scope="col">To</th><th scope="col">Reason</th><th scope="col">User</th></tr></thead>
         <tbody>
             @forelse ($logs as $log)
                 <tr>

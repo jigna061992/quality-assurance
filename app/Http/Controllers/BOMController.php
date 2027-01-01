@@ -6,6 +6,7 @@ use App\Enums\BomStatus;
 use App\Http\Requests\ListBOMsRequest;
 use App\Http\Requests\StoreBOMRequest;
 use App\Http\Requests\UpdateBOMRequest;
+use App\Http\Requests\UpdateRoutingRequest;
 use App\Http\Resources\ProcessResource;
 use App\Models\Bom;
 use App\Models\Item;
@@ -66,6 +67,24 @@ class BOMController extends Controller
         return redirect()->route('boms.show', $bom)->with('success', "{$bom->number()} was updated.");
     }
 
+    /**
+     * Only the routing, for users who may not change the rest of the BOM.
+     */
+    public function editRouting(Bom $bom): View
+    {
+        $this->versions->ensureEditable($bom);
+        $bom->load(['product', 'routingSteps']);
+
+        return view('boms.routing', ['bom' => $bom, ...$this->processOptions($bom)]);
+    }
+
+    public function updateRouting(UpdateRoutingRequest $request, Bom $bom): RedirectResponse
+    {
+        $bom = $this->versions->updateRouting($bom, $request->validated('routing_steps'), $request->user());
+
+        return redirect()->route('boms.show', $bom)->with('success', "The routing of {$bom->number()} was saved.");
+    }
+
     public function activate(Request $request, Bom $bom): RedirectResponse
     {
         $bom = $this->versions->activate($bom, $request->user());
@@ -92,12 +111,6 @@ class BOMController extends Controller
      */
     private function formOptions(Bom $bom): array
     {
-        $processes = Process::withSelectableMachines()
-            ->where(fn ($query) => $query->active())
-            ->orWhereIn('id', $bom->routingSteps->pluck('process_id')->filter())
-            ->orderBy('code')
-            ->get();
-
         return [
             'bom' => $bom,
             'products' => $bom->exists
@@ -108,9 +121,22 @@ class BOMController extends Controller
                 ->orWhereIn('id', $bom->items->pluck('item_id'))
                 ->orderBy('code')
                 ->get(),
-            'processes' => $processes,
-            'processCatalog' => ProcessResource::collection($processes)->resolve(),
+            ...$this->processOptions($bom),
             'units' => UnitConverter::units(),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function processOptions(Bom $bom): array
+    {
+        $processes = Process::withSelectableMachines()
+            ->where(fn ($query) => $query->active())
+            ->orWhereIn('id', $bom->routingSteps->pluck('process_id')->filter())
+            ->orderBy('code')
+            ->get();
+
+        return ['processes' => $processes, 'processCatalog' => ProcessResource::collection($processes)->resolve()];
     }
 }

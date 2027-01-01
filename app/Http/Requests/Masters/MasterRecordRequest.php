@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Masters;
 
 use App\Enums\RecordStatus;
+use App\Support\OwnRecord;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,7 +19,7 @@ abstract class MasterRecordRequest extends FormRequest
     protected function commonRules(string $table, string $routeParameter): array
     {
         return [
-            'code' => ['required', 'string', 'max:50', 'regex:/\A[A-Za-z0-9._\/-]+\z/', Rule::unique($table)->ignore($this->route($routeParameter))],
+            'code' => ['required', 'string', 'max:50', 'regex:/\A[A-Za-z0-9._\/-]+\z/', OwnRecord::unique($table)->ignore($this->route($routeParameter))],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
             'status' => ['required', Rule::enum(RecordStatus::class)],

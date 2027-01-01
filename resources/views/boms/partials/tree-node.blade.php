@@ -10,7 +10,7 @@
             <span class="text-muted">Step {{ $node['routing_step']->step_number }}, {{ $node['routing_step']->process_name }}</span>
         @endif
         @if (! $isRoot && $node['bom'])
-            <a href="{{ route('boms.tree', $node['bom']) }}" class="font-medium text-accent hover:underline">Open subassembly BOM</a>
+            <a href="{{ route('boms.tree', $node['bom']) }}" class="font-medium text-accent hover:underline">@term('Open subassembly BOM')</a>
         @endif
     </div>
     @if ($node['children'])

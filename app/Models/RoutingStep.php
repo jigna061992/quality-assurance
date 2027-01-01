@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToIndustryOfParent;
+use App\Support\Decimal;
 use Database\Factories\RoutingStepFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class RoutingStep extends Model
 {
     /** @use HasFactory<RoutingStepFactory> */
-    use HasFactory;
+    use BelongsToIndustryOfParent, HasFactory;
 
     /**
      * @return array<string, string>
@@ -83,5 +85,25 @@ class RoutingStep extends Model
     public function bomItems(): HasMany
     {
         return $this->hasMany(BomItem::class);
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'bom';
+    }
+
+    /**
+     * Values of the step as the routing form shows them.
+     *
+     * @return array<string, mixed>
+     */
+    public function formValues(): array
+    {
+        return [
+            ...$this->only(['id', 'step_number', 'process_id', 'process_name', 'machine_group_id', 'machine_type_id', 'machine_id', 'inspection_required', 'operation_description']),
+            'setup_minutes' => Decimal::trim($this->setup_minutes),
+            'run_minutes_per_piece' => Decimal::trim($this->run_minutes_per_piece),
+            'batch_minutes' => Decimal::trim($this->batch_minutes),
+        ];
     }
 }

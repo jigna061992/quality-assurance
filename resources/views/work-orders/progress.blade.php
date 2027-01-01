@@ -4,7 +4,7 @@
 
     <form method="GET" action="{{ route('work-orders.progress') }}" class="flex flex-wrap items-end gap-4">
         <x-form-field label="Search" name="search" class="min-w-56 flex-1">
-            <input class="field" id="search" type="search" name="search" value="{{ request('search') }}" maxlength="100" placeholder="Work order or product">
+            <input class="field" id="search" type="search" name="search" value="{{ request('search') }}" maxlength="100" placeholder="@term('Work order or product')">
         </x-form-field>
         <button class="btn">Search</button>
     </form>
@@ -39,7 +39,7 @@
         </x-panel>
     @empty
         <x-panel>
-            <x-empty-state title="No work" icon="clipboard-list">{{ $onlyOwn ? 'No open production step is assigned to you.' : 'No released work orders found.' }}</x-empty-state>
+            <x-empty-state title="No work" icon="clipboard-list">@term($onlyOwn ? 'No open production step is assigned to you.' : 'No released work orders found.')</x-empty-state>
         </x-panel>
     @endforelse
     @if ($orders->hasPages())

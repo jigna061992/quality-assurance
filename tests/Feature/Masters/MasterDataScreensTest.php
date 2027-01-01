@@ -27,10 +27,11 @@ class MasterDataScreensTest extends TestCase
             // role, sees processes, sees machines, manages, sees inspection operations
             'Production Manager' => ['Production Manager', true, true, true, true],
             'Planner' => ['Planner', true, true, false, false],
-            'Supervisor' => ['Supervisor', false, true, false, false],
+            'Supervisor' => ['Supervisor', true, true, false, false],
             'Operator' => ['Operator', false, false, false, false],
             'Inspector' => ['Inspector', false, false, false, true],
-            'Quality Manager' => ['Quality Manager', false, false, false, false],
+            'Quality Manager' => ['Quality Manager', true, true, false, false],
+            'Administrator' => ['Administrator', false, false, false, false],
         ];
     }
 
@@ -48,16 +49,14 @@ class MasterDataScreensTest extends TestCase
         $endpoints = [['GET', '/inspection-operations', $inspections], ['GET', '/api/v1/processes', $processes]];
 
         foreach ($records as $uri => [$record, $canView]) {
-            // Planners keep the machines, but not the catalogue behind them.
-            $canManage = $manages || ($uri === 'machines' && $role === 'Planner');
             array_push(
                 $endpoints,
                 ['GET', "/{$uri}", $canView],
-                ['GET', "/{$uri}/create", $canManage],
-                ['POST', "/{$uri}", $canManage],
-                ['GET', "/{$uri}/{$record->id}/edit", $canManage],
-                ['PUT', "/{$uri}/{$record->id}", $canManage],
-                ['PATCH', "/{$uri}/{$record->id}/status", $canManage],
+                ['GET', "/{$uri}/create", $manages],
+                ['POST', "/{$uri}", $manages],
+                ['GET', "/{$uri}/{$record->id}/edit", $manages],
+                ['PUT', "/{$uri}/{$record->id}", $manages],
+                ['PATCH', "/{$uri}/{$record->id}/status", $manages],
             );
         }
 

@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Quality;
 
 use App\Http\Requests\Masters\MasterRecordRequest;
-use Illuminate\Validation\Rule;
+use App\Support\OwnRecord;
 
 class DefectRequest extends MasterRecordRequest
 {
@@ -11,7 +11,7 @@ class DefectRequest extends MasterRecordRequest
     {
         return [
             ...$this->commonRules('defects', 'defect'),
-            'process_id' => ['nullable', 'integer', Rule::exists('processes', 'id')],
+            'process_id' => ['nullable', 'integer', OwnRecord::exists('processes')],
         ];
     }
 

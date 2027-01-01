@@ -4,7 +4,7 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th scope="col">Work order</th>
+                    <th scope="col">@term('Work order')</th>
                     <th scope="col">Product</th>
                     <th scope="col" class="numeric">Planned</th>
                     <th scope="col" class="numeric">Completed</th>
@@ -29,7 +29,7 @@
                         <td @class(['whitespace-nowrap', 'font-medium text-danger' => $order->isLate()])>{{ $order->due_date->format('d M Y') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="py-10 text-center text-muted">No released work orders.</td></tr>
+                    <tr><td colspan="8" class="py-10 text-center text-muted">@term('No released work orders.')</td></tr>
                 @endforelse
             </tbody>
         </table>

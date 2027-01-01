@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToIndustry;
 use App\Models\Concerns\IsMasterRecord;
+use App\Models\Concerns\RecordsChanges;
 use Database\Factories\MachineGroupFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 class MachineGroup extends Model
 {
     /** @use HasFactory<MachineGroupFactory> */
-    use HasFactory, IsMasterRecord;
+    use BelongsToIndustry, HasFactory, IsMasterRecord, RecordsChanges;
 
     /**
      * @return HasMany<RoutingStep, $this>

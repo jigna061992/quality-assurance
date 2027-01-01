@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,17 +25,32 @@ class LoginController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
+        // The field takes an email address or an employee ID.
+        $field = str_contains($credentials['email'], '@') ? 'email' : 'employee_id';
+        $login = RegisterRequest::normalize([$field => $credentials['email']]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attemptWhen([...$login, 'password' => $credentials['password']], $this->ensureNotDeactivated(...), $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));
+    }
+
+    /**
+     * Runs after the password was checked, so the message tells nothing to a stranger.
+     */
+    private function ensureNotDeactivated(User $user): bool
+    {
+        if ($user->isDeactivated()) {
+            throw ValidationException::withMessages(['email' => EnsureAccountIsActive::DEACTIVATED]);
+        }
+
+        return true;
     }
 
     public function destroy(Request $request): RedirectResponse

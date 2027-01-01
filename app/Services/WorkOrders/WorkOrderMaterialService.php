@@ -51,6 +51,45 @@ class WorkOrderMaterialService
     }
 
     /**
+     * Issue one quantity from the usable batches, first expiry first out.
+     *
+     * @param  array{submission_key: string, entry_date: string, notes?: ?string, requested_quantity?: ?string}  $movement
+     *
+     * @throws ValidationException Always for the field issued_quantity, submission_key or entry_date.
+     */
+    public function issueFirstExpiryFirst(WorkOrder $order, Item $item, string $quantity, array $movement, User $user): void
+    {
+        DB::transaction(function () use ($order, $item, $quantity, $movement, $user): void {
+            // The same order of locks as issue(): first the work order, then the material.
+            $order = $this->workOrders->lock($order);
+            $this->stock->ensureNotRecorded($item, $movement['submission_key']);
+            $batches = $item->batches()->usable()->firstExpiryFirst()->lockForUpdate()->get();
+            $available = $this->sum($batches->pluck('available_quantity'));
+
+            if (bccomp($quantity, $available, 6) > 0) {
+                $this->fail('issued_quantity', 'Only '.Decimal::trim($available)." {$item->unit} of {$item->label()} is available.");
+            }
+
+            $quantities = [];
+
+            foreach ($batches as $batch) {
+                if (bccomp($quantity, '0', 6) > 0) {
+                    $quantities[$batch->id] = bccomp($quantity, $batch->available_quantity, 6) > 0 ? $batch->available_quantity : $quantity;
+                    $quantity = bcsub($quantity, $quantities[$batch->id], 6);
+                }
+            }
+
+            try {
+                $this->issue($order, $item, $quantities, $movement, $user);
+            } catch (ValidationException $exception) {
+                $errors = $exception->errors();
+
+                throw isset($errors['quantities']) ? ValidationException::withMessages(['issued_quantity' => $errors['quantities']]) : $exception;
+            }
+        });
+    }
+
+    /**
      * Take unused material back into the batch it came from.
      *
      * @param  array{submission_key: string, entry_date: string, notes?: ?string}  $movement

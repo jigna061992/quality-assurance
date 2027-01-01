@@ -6,6 +6,7 @@ use App\Enums\ItemType;
 use App\Models\BomItem;
 use App\Models\Item;
 use App\Rules\PlainDecimal;
+use App\Support\CurrentIndustry;
 use App\Support\UnitConverter;
 use Closure;
 use Illuminate\Support\Str;
@@ -17,17 +18,25 @@ use Illuminate\Validation\Validator;
  */
 class StoreItemRequest extends MasterRecordRequest
 {
+    public const DIMENSION_UNITS = ['mm', 'cm', 'm', 'inch'];
+
     protected function prepareForValidation(): void
     {
         $this->merge([
             'minimum_stock' => $this->input('minimum_stock') ?? '0',
-            'tracks_expiry' => $this->input('tracks_expiry') ?? false,
+            'tracks_expiry' => $this->materialsMustTrackExpiry() ?: $this->input('tracks_expiry') ?? false,
         ]);
+
+        // The form always sends a unit, also without a size.
+        if ($this->has('dimension_unit') && collect($this->only(['thickness', 'width', 'length']))->every(fn (mixed $size): bool => blank($size))) {
+            $this->merge(['dimension_unit' => null]);
+        }
     }
 
     public function rules(): array
     {
         $commonRules = $this->commonRules('items', 'item');
+        $size = ['bail', 'nullable', 'numeric', 'gt:0', new PlainDecimal(8, 4)];
 
         return [
             ...$commonRules,
@@ -35,6 +44,14 @@ class StoreItemRequest extends MasterRecordRequest
             'type' => ['required', Rule::enum(ItemType::class)],
             'category' => ['nullable', 'string', 'max:100'],
             'unit' => ['required', 'string', Rule::in(UnitConverter::units())],
+            'material_type' => ['nullable', 'string', 'max:100'],
+            'grade' => ['nullable', 'string', 'max:100'],
+            'specification' => ['nullable', 'string', 'max:2000'],
+            'thickness' => $size,
+            'width' => $size,
+            'length' => $size,
+            'dimension_unit' => ['nullable', 'required_with:thickness,width,length', Rule::in(self::DIMENSION_UNITS)],
+            'other_dimensions' => ['nullable', 'string', 'max:255'],
             'minimum_stock' => ['bail', 'numeric', 'min:0', new PlainDecimal(12, 6)],
             'tracks_expiry' => ['boolean'],
         ];
@@ -96,5 +113,10 @@ class StoreItemRequest extends MasterRecordRequest
         if ($isTaken) {
             $fail('An item with this name already exists.');
         }
+    }
+
+    private function materialsMustTrackExpiry(): bool
+    {
+        return $this->input('type') === ItemType::Material->value && app(CurrentIndustry::class)->template()?->requiresExpiry();
     }
 }

@@ -7,11 +7,13 @@ use InvalidArgumentException;
 final class UnitConverter
 {
     /**
+     * The units that the current industry works with.
+     *
      * @return list<string>
      */
     public static function units(): array
     {
-        return array_keys(config('units'));
+        return app(CurrentIndustry::class)->template()?->setting('units') ?? array_keys(config('units'));
     }
 
     /**
@@ -19,7 +21,7 @@ final class UnitConverter
      */
     public static function isCounted(string $unit): bool
     {
-        return config("units.{$unit}.dimension") === 'count';
+        return config("units.{$unit}.dimension") === 'count' || config("units.{$unit}.is_counted", false);
     }
 
     public static function isWhole(string $quantity): bool

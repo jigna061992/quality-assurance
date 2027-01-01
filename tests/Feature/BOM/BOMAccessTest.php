@@ -76,7 +76,7 @@ class BOMAccessTest extends TestCase
         $unprotected = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($route): bool => str_contains($route->uri(), 'boms'))
             ->reject(fn ($route): bool => in_array('auth', $route->gatherMiddleware(), true)
-                && collect($route->gatherMiddleware())->contains(fn ($middleware): bool => str_starts_with($middleware, 'can:boms.')))
+                && collect($route->gatherMiddleware())->contains(fn ($middleware): bool => str_starts_with($middleware, 'can:boms.') || $middleware === 'can:routing.manage'))
             ->map->uri();
 
         $this->assertSame([], $unprotected->values()->all());

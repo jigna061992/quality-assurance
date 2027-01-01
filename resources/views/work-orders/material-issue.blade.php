@@ -10,7 +10,7 @@
         </form>
         <div class="relative overflow-x-auto">
             <table class="data-table">
-                <thead><tr><th scope="col">Work order</th><th scope="col">Material</th><th scope="col">Unit</th><th scope="col" class="numeric">Required</th><th scope="col" class="numeric">Issued</th><th scope="col" class="numeric">Unused</th><th scope="col" class="numeric">Still to issue</th><th scope="col">Status</th><th scope="col" class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">@term('Work order')</th><th scope="col">Material</th><th scope="col">Unit</th><th scope="col" class="numeric">Required</th><th scope="col" class="numeric">Issued</th><th scope="col" class="numeric">Unused</th><th scope="col" class="numeric">Still to issue</th><th scope="col">Status</th><th scope="col" class="actions"><span class="sr-only">Actions</span></th></tr></thead>
                 <tbody>
                     @forelse ($orders as $order)
                         @foreach ($balances[$order->id] as $balance)
@@ -27,7 +27,7 @@
                             </tr>
                         @endforeach
                     @empty
-                        <tr><td colspan="9" class="py-10 text-center text-muted">No released work orders found.</td></tr>
+                        <tr><td colspan="9" class="py-10 text-center text-muted">@term('No released work orders found.')</td></tr>
                     @endforelse
                 </tbody>
             </table>

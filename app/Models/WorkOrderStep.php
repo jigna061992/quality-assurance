@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToIndustryOfParent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['step_number', 'process_id', 'process_name', 'machine_group_id', 'machine_group_name', 'machine_type_id', 'machine_type_name', 'setup_minutes', 'run_minutes_per_piece', 'batch_minutes', 'inspection_required', 'operation_description', 'machine_id', 'operator_id', 'created_by', 'updated_by'])]
 class WorkOrderStep extends Model
 {
+    use BelongsToIndustryOfParent;
+
     /**
      * @return array<string, string>
      */
@@ -90,5 +93,10 @@ class WorkOrderStep extends Model
     public function label(): string
     {
         return "{$this->step_number}. {$this->process_name}";
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'workOrder';
     }
 }

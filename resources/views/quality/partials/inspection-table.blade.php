@@ -1,7 +1,7 @@
 @use('App\Support\Decimal')
 <div class="relative overflow-x-auto">
     <table class="data-table">
-        <thead><tr><th scope="col">Inspection</th>@if ($showOrder)<th scope="col">Work order</th>@endif<th scope="col">Lot</th><th scope="col" class="numeric">Inspected</th><th scope="col" class="numeric">Accepted</th><th scope="col" class="numeric">Rework</th><th scope="col" class="numeric">Rejected</th><th scope="col">Defects and notes</th><th scope="col">Inspector</th></tr></thead>
+        <thead><tr><th scope="col">Inspection</th>@if ($showOrder)<th scope="col">@term('Work order')</th>@endif<th scope="col">Lot</th><th scope="col" class="numeric">Inspected</th><th scope="col" class="numeric">Accepted</th><th scope="col" class="numeric">Rework</th><th scope="col" class="numeric">Rejected</th><th scope="col">Defects and notes</th><th scope="col">Inspector</th></tr></thead>
         <tbody>
             @forelse ($inspections as $inspection)
                 <tr>

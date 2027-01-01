@@ -37,12 +37,13 @@
     <x-panel title="Inspection">
         <x-slot:actions><x-status-badge :status="$inspection->status" /></x-slot:actions>
         <dl class="grid grid-cols-2 gap-4 p-4 text-sm sm:grid-cols-3 xl:grid-cols-5">
-            <div><dt class="text-muted">Work order</dt><dd class="pt-1">{{ $inspection->workOrder->number() }}</dd></div>
+            <div><dt class="text-muted">@term('Work order')</dt><dd class="pt-1">{{ $inspection->workOrder->number() }}</dd></div>
             <div><dt class="text-muted">Product</dt><dd class="pt-1">{{ $inspection->workOrder->product->label() }}</dd></div>
             <div><dt class="text-muted">Lot number</dt><dd class="pt-1 font-medium">{{ $inspection->lot->lot_number }}</dd></div>
             <div><dt class="text-muted">Inspection plan</dt><dd class="pt-1">{{ $inspection->plan?->label() ?? 'Recorded before plans were used' }}</dd></div>
             <div><dt class="text-muted">Inspector</dt><dd class="pt-1">{{ $inspection->inspector?->name ?? 'System' }}</dd></div>
             <div><dt class="text-muted">Inspected on</dt><dd class="pt-1">{{ $inspection->inspected_at?->format('d M Y H:i') }}</dd></div>
+            <x-custom-values module="quality" :values="$inspection->custom_values" />
             @if ($inspection->decided_at)
                 <div class="sm:col-span-2"><dt class="text-muted">{{ $inspection->status === \App\Enums\InspectionStatus::Refused ? 'Refused' : 'Approved' }} by</dt><dd class="pt-1">{{ $inspection->decider?->name ?? 'System' }}: <span class="whitespace-pre-line">{{ $inspection->decision_reason }}</span></dd></div>
             @endif

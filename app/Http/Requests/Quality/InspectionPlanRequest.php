@@ -5,6 +5,7 @@ namespace App\Http\Requests\Quality;
 use App\Enums\ItemType;
 use App\Enums\ParameterType;
 use App\Http\Requests\Masters\MasterRecordRequest;
+use App\Support\OwnRecord;
 use Closure;
 use Illuminate\Validation\Rule;
 
@@ -31,7 +32,7 @@ class InspectionPlanRequest extends MasterRecordRequest
 
         return [
             ...$this->commonRules('inspection_plans', 'inspectionPlan'),
-            'item_id' => ['required', 'integer', Rule::exists('items', 'id')->where('type', ItemType::Product->value), $this->keepsProduct(...)],
+            'item_id' => ['required', 'integer', OwnRecord::exists('items')->where('type', ItemType::Product->value), $this->keepsProduct(...)],
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.parameter' => ['required', 'string', 'max:255', 'distinct:ignore_case'],
             'items.*.type' => ['required', Rule::enum(ParameterType::class)],

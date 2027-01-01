@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToIndustryOfParent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['work_order_id', 'work_order_step_id', 'action', 'machine_id', 'previous_machine_id', 'previous_start_at', 'new_start_at', 'previous_end_at', 'new_end_at', 'reason', 'changed_by'])]
 class ScheduleChange extends Model
 {
+    use BelongsToIndustryOfParent;
+
     /**
      * @return array<string, string>
      */
@@ -28,8 +31,21 @@ class ScheduleChange extends Model
     /**
      * @return BelongsTo<User, $this>
      */
+    public function workOrder(): BelongsTo
+    {
+        return $this->belongsTo(WorkOrder::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by');
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'workOrder';
     }
 }

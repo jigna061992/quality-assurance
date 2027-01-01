@@ -6,6 +6,9 @@
         <li><a href="{{ route('dashboard') }}" class="hover:text-accent" @if ($isDashboard) aria-current="page" @endif>Dashboard</a></li>
         @if ($current && ! $isDashboard)
             <li class="flex items-center gap-1.5"><x-icon name="chevron-right" size="size-3" />{{ $current['section']['label'] }}</li>
+            @if ($current['item']['group'] !== null)
+                <li class="flex items-center gap-1.5"><x-icon name="chevron-right" size="size-3" />{{ $current['item']['group'] }}</li>
+            @endif
             <li class="flex items-center gap-1.5"><x-icon name="chevron-right" size="size-3" /><a href="{{ route($current['item']['route']) }}" class="hover:text-accent" @if (request()->routeIs($current['item']['route'])) aria-current="page" @endif>{{ $current['item']['label'] }}</a></li>
         @endif
     </ol>

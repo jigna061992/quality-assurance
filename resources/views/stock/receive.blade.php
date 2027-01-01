@@ -1,5 +1,5 @@
 @use('App\Support\Decimal')
-<x-layouts.app title="Receive Stock">
+<x-layouts.app title="Stock Inward">
     <x-page-header subtitle="Records a delivery as a new batch. It can be used once quality control accepts it." />
 
     <form method="POST" action="{{ route('stock.receive.store') }}" class="flex max-w-4xl flex-col gap-6" data-receipt-form>
@@ -23,7 +23,7 @@
                         @endforeach
                     </select>
                 </x-form-field>
-                <x-form-field label="Batch number" name="batch_number">
+                <x-form-field label="Batch/lot number" name="batch_number">
                     <input class="field" id="batch_number" name="batch_number" value="{{ old('batch_number') }}" maxlength="100" autocomplete="off" required @error('batch_number') aria-invalid="true" @enderror>
                 </x-form-field>
                 <x-form-field label="Received quantity" name="received_quantity">
@@ -39,10 +39,10 @@
                     <input class="field" id="expiry_date" type="date" name="expiry_date" value="{{ old('expiry_date') }}" @error('expiry_date') aria-invalid="true" @enderror>
                     <p class="text-xs text-muted" data-expiry-hint>Required only if the material tracks expiry.</p>
                 </x-form-field>
-                <x-form-field label="Supplier (optional)" name="supplier_name">
+                <x-form-field label="Supplier name (optional)" name="supplier_name">
                     <input class="field" id="supplier_name" name="supplier_name" value="{{ old('supplier_name') }}" maxlength="255" @error('supplier_name') aria-invalid="true" @enderror>
                 </x-form-field>
-                <x-form-field label="Purchase reference (optional)" name="purchase_reference">
+                <x-form-field label="Purchase reference number (optional)" name="purchase_reference">
                     <input class="field" id="purchase_reference" name="purchase_reference" value="{{ old('purchase_reference') }}" maxlength="100" @error('purchase_reference') aria-invalid="true" @enderror>
                 </x-form-field>
                 <x-form-field label="Quality status" name="quality_status">
@@ -52,7 +52,7 @@
                         @endforeach
                     </select>
                 </x-form-field>
-                <x-form-field label="Notes (optional)" name="notes" class="sm:col-span-2">
+                <x-form-field label="Remarks (optional)" name="notes" class="sm:col-span-2">
                     <textarea class="field" id="notes" name="notes" rows="2" maxlength="1000" @error('notes') aria-invalid="true" @enderror>{{ old('notes') }}</textarea>
                 </x-form-field>
             </div>

@@ -4,6 +4,7 @@ namespace App\Http\Requests\WorkOrders;
 
 use App\Models\User;
 use App\Rules\PlainDecimal;
+use App\Support\OwnRecord;
 use App\Support\UnitConverter;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -42,7 +43,7 @@ class StoreProductionEntryRequest extends FormRequest
 
         return [
             'submission_key' => ['required', 'uuid'],
-            'machine_id' => ['nullable', 'integer', 'exists:machines,id'],
+            'machine_id' => ['nullable', 'integer', OwnRecord::exists('machines')],
             'operator_id' => ['required', 'integer', function (string $attribute, mixed $value, Closure $fail): void {
                 if (User::permission('work_orders.record_progress')->whereKey($value)->doesntExist()) {
                     $fail('Select an operator.');

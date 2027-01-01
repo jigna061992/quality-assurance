@@ -8,7 +8,7 @@
     <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3 xl:grid-cols-6">
         <div class="bg-surface px-4 py-3"><dt class="text-xs text-muted">Pieces to inspect</dt><dd class="text-xl font-semibold tabular-nums">{{ $expected }}</dd></div>
         <div class="bg-surface px-4 py-3"><dt class="text-xs text-muted">Lot</dt><dd class="pt-1 font-medium">{{ $lot->lot_number }}, {{ Decimal::trim($lot->quantity) }} produced</dd></div>
-        <div class="bg-surface px-4 py-3"><dt class="text-xs text-muted">Work order</dt><dd class="pt-1 font-medium">{{ $lot->workOrder->number() }}</dd></div>
+        <div class="bg-surface px-4 py-3"><dt class="text-xs text-muted">@term('Work order')</dt><dd class="pt-1 font-medium">{{ $lot->workOrder->number() }}</dd></div>
         <div class="bg-surface px-4 py-3"><dt class="text-xs text-muted">Raw material batches</dt><dd class="pt-1 font-medium">{{ $lot->materials->pluck('batch.batch_number')->unique()->join(', ') }}</dd></div>
         <div class="bg-surface px-4 py-3"><dt class="text-xs text-muted">Inspection plan</dt><dd class="pt-1 font-medium">{{ $plan?->label() ?? 'None' }}</dd></div>
         <div class="bg-surface px-4 py-3"><dt class="text-xs text-muted">Inspector</dt><dd class="pt-1 font-medium">{{ auth()->user()->name }}</dd></div>
@@ -118,6 +118,7 @@
                     <x-form-field label="Inspection date and time" name="inspected_at">
                         <input class="field" id="inspected_at" type="datetime-local" name="inspected_at" value="{{ old('inspected_at') }}" required data-local-now>
                     </x-form-field>
+                    <x-custom-fields module="quality" :values="$values['custom_values'] ?? null" />
                     <x-form-field label="Notes (optional)" name="notes" class="sm:col-span-2">
                         <textarea class="field" id="notes" name="notes" rows="2" maxlength="1000">{{ old('notes', $values['notes'] ?? '') }}</textarea>
                     </x-form-field>

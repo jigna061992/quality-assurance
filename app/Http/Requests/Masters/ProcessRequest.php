@@ -5,6 +5,7 @@ namespace App\Http\Requests\Masters;
 use App\Enums\RecordStatus;
 use App\Models\Process;
 use App\Rules\PlainDecimal;
+use App\Support\OwnRecord;
 use Closure;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -20,6 +21,7 @@ class ProcessRequest extends MasterRecordRequest
         return [
             ...$commonRules,
             'name' => [...$commonRules['name'], $this->uniqueName(...)],
+            'category' => ['nullable', 'string', 'max:100'],
             'default_setup_minutes' => ['bail', 'required', ...$minutes],
             // Batch processes such as curing may have no time per piece.
             'default_run_minutes_per_piece' => ['bail', 'required', ...$minutes, Rule::when(! $this->boolean('is_batch_process'), 'gt:0')],
@@ -28,9 +30,9 @@ class ProcessRequest extends MasterRecordRequest
             'inspection_required' => ['required', 'boolean'],
             'inspection_notes' => ['nullable', 'string', 'max:2000'],
             'default_machine_type_id' => ['bail', 'nullable', 'required_with:default_machine_id', 'integer', 'in_array:machine_type_ids.*'],
-            'default_machine_id' => ['bail', 'nullable', 'integer', Rule::exists('machines', 'id')->where('status', RecordStatus::Active->value)->where('machine_type_id', $this->integer('default_machine_type_id'))],
+            'default_machine_id' => ['bail', 'nullable', 'integer', OwnRecord::exists('machines')->where('status', RecordStatus::Active->value)->where('machine_type_id', $this->integer('default_machine_type_id'))],
             'machine_type_ids' => ['required', 'array'],
-            'machine_type_ids.*' => ['integer', 'distinct', Rule::exists('machine_types', 'id')],
+            'machine_type_ids.*' => ['integer', 'distinct', OwnRecord::exists('machine_types')],
         ];
     }
 

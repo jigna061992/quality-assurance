@@ -25,21 +25,22 @@ class DashboardTest extends TestCase
      */
     public static function menus(): array
     {
-        $items = ['items.index', 'items.raw-materials', 'items.finished-products'];
+        $items = ['items.raw-materials', 'items.finished-products', 'units.index'];
         $workOrders = ['work-orders.material-issue', 'work-orders.progress', 'work-orders.history'];
         $planning = ['planning.calendar', 'planning.schedule', 'planning.load', 'planning.late-orders'];
         $quality = ['quality.inspection-plans.index', 'quality.pending', 'quality.results', 'quality.defects.index', 'quality.rejection-reports'];
         $stock = ['stock.index', 'stock.batches', 'stock.entries', 'material-requests.index'];
         $reports = ['reports.production', 'reports.material', 'reports.quality', 'quality.rejection-reports'];
-        $machines = ['machine-groups.index', 'machine-types.index', 'machines.index', 'units.index'];
+        $masters = ['items.index', ...$items, 'machines.index', 'machine-groups.index', 'machine-types.index', 'processes.index'];
 
         return [
-            'Production Manager' => ['Production Manager', ['dashboard', ...$items, 'items.create', 'boms.index', 'boms.create', 'boms.calculator', 'bom-routing.index', 'work-orders.index', 'work-orders.create', ...$workOrders, 'machines.index', ...$planning, ...$quality, 'inspection-operations.index', 'stock.index', 'stock.receive', 'stock.batches', 'stock.entries', 'material-requests.index', ...$reports, 'processes.index', ...$machines, 'profile']],
-            'Planner' => ['Planner', ['dashboard', ...$items, 'boms.index', 'boms.calculator', 'bom-routing.index', 'work-orders.index', 'work-orders.create', ...$workOrders, 'machines.index', ...$planning, ...$quality, ...$stock, ...$reports, 'processes.index', ...$machines, 'profile']],
-            'Supervisor' => ['Supervisor', ['dashboard', ...$items, 'boms.index', 'boms.calculator', 'bom-routing.index', 'work-orders.index', ...$workOrders, 'machines.index', ...$planning, ...$quality, ...$stock, ...$reports, ...$machines, 'profile']],
+            'Production Manager' => ['Production Manager', ['dashboard', 'items.index', 'items.create', ...array_slice($masters, 1), 'change-history', 'stock.index', 'stock.receive', 'stock.outward', ...array_slice($stock, 1), 'boms.index', 'boms.create', 'boms.calculator', 'bom-routing.index', 'work-orders.index', 'work-orders.create', ...$workOrders, 'machines.index', ...$planning, ...$quality, 'inspection-operations.index', ...$reports, 'profile']],
+            'Planner' => ['Planner', ['dashboard', ...$masters, ...$stock, 'boms.index', 'boms.calculator', 'bom-routing.index', 'work-orders.index', 'work-orders.create', ...$workOrders, 'machines.index', ...$planning, ...$quality, ...$reports, 'profile']],
+            'Supervisor' => ['Supervisor', ['dashboard', ...$masters, ...$stock, 'boms.index', 'boms.calculator', 'bom-routing.index', 'work-orders.index', ...$workOrders, 'machines.index', ...$planning, ...$quality, ...$reports, 'profile']],
             'Operator' => ['Operator', ['dashboard', 'work-orders.progress', 'profile']],
-            'Inspector' => ['Inspector', ['dashboard', 'boms.index', 'bom-routing.index', 'work-orders.index', ...$workOrders, ...$quality, 'inspection-operations.index', ...$stock, ...$reports, 'profile']],
-            'Quality Manager' => ['Quality Manager', ['dashboard', 'boms.index', 'bom-routing.index', 'work-orders.index', ...$workOrders, ...$planning, ...$quality, ...$stock, ...$reports, 'profile']],
+            'Inspector' => ['Inspector', ['dashboard', ...$stock, 'boms.index', 'bom-routing.index', 'work-orders.index', ...$workOrders, ...$quality, 'inspection-operations.index', ...$reports, 'profile']],
+            'Quality Manager' => ['Quality Manager', ['dashboard', ...$masters, ...$stock, 'boms.index', 'bom-routing.index', 'work-orders.index', ...$workOrders, 'machines.index', ...$planning, ...$quality, ...$reports, 'profile']],
+            'Administrator' => ['Administrator', ['dashboard', 'users.index', 'users.active', 'users.inactive']],
         ];
     }
 
@@ -88,6 +89,18 @@ class DashboardTest extends TestCase
         $this->assertSame([route('boms.index')], $this->sidebarLinks($response, '[@aria-current="page"]'));
     }
 
+    public function test_master_items_has_submenus_and_opens_the_one_of_the_current_page(): void
+    {
+        $manager = $this->userWithRole('Production Manager');
+
+        $response = $this->actingAs($manager)->get('/machine-types')->assertOk();
+        $links = fn (int $position, string $state = ''): array => $this->sidebarLinks($response, "[ancestor::details[1][not(@data-nav-section)]{$state}[count(ancestor::li/preceding-sibling::li) = {$position}]]");
+
+        $this->assertSame(array_map(route(...), ['items.index', 'items.create', 'items.raw-materials', 'items.finished-products', 'units.index']), $links(0));
+        $this->assertSame(array_map(route(...), ['machines.index', 'machine-groups.index', 'machine-types.index']), $links(1, '[@open]'));
+        $this->assertSame([], $links(0, '[@open]'));
+    }
+
     public function test_machine_cards_count_active_machines_by_availability(): void
     {
         Machine::factory()->count(2)->create();
@@ -105,11 +118,11 @@ class DashboardTest extends TestCase
     public static function forbiddenPages(): array
     {
         return [
-            'Planner' => ['Planner', ['items.create']],
+            'Planner' => ['Planner', ['items.create', 'machines.create', 'processes.create', 'stock.receive', 'stock.outward', 'change-history']],
             'Supervisor' => ['Supervisor', ['items.create', 'work-orders.create']],
             'Operator' => ['Operator', ['items.index', 'bom-routing.index', 'work-orders.index', 'planning.schedule', 'quality.pending', 'stock.index', 'reports.production', 'units.index']],
             'Inspector' => ['Inspector', ['items.index', 'work-orders.create', 'planning.schedule', 'stock.receive']],
-            'Quality Manager' => ['Quality Manager', ['work-orders.create', 'stock.receive']],
+            'Quality Manager' => ['Quality Manager', ['work-orders.create', 'stock.receive', 'items.create', 'machines.create']],
         ];
     }
 
@@ -162,8 +175,9 @@ class DashboardTest extends TestCase
 
         $this->actingAs($this->userWithRole('Planner'))->get('/bom-routing')->assertOk()
             ->assertSeeInOrder([$bom->number(), 'Cutting', 'Welding'])
-            ->assertDontSee('Edit routing');
-        $this->actingAs($this->userWithRole('Production Manager'))->get('/bom-routing')->assertSee('Edit routing');
+            ->assertSee(route('boms.routing.edit', $bom))->assertDontSee(route('boms.edit', $bom));
+        $this->actingAs($this->userWithRole('Supervisor'))->get('/bom-routing')->assertOk()->assertDontSee('Edit routing');
+        $this->actingAs($this->userWithRole('Production Manager'))->get('/bom-routing')->assertSee(route('boms.edit', $bom));
     }
 
     public function test_recent_activities_show_the_latest_bom_changes(): void

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BomChangeEvent;
 use App\Enums\BomStatus;
+use App\Models\Concerns\BelongsToIndustry;
 use Database\Factories\BomFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,11 +17,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Status is deliberately not fillable: only BOMVersionService may change it.
  */
-#[Fillable(['product_id', 'version', 'base_quantity', 'unit', 'effective_date', 'description', 'created_by', 'updated_by'])]
+#[Fillable(['product_id', 'version', 'base_quantity', 'unit', 'effective_date', 'description', 'custom_values', 'created_by', 'updated_by'])]
 class Bom extends Model
 {
     /** @use HasFactory<BomFactory> */
-    use HasFactory;
+    use BelongsToIndustry, HasFactory;
 
     protected $attributes = [
         'status' => BomStatus::Draft->value,
@@ -36,6 +37,7 @@ class Bom extends Model
             'status' => BomStatus::class,
             'base_quantity' => 'decimal:6',
             'effective_date' => 'date:Y-m-d',
+            'custom_values' => 'array',
         ];
     }
 

@@ -30,7 +30,7 @@
                 <textarea class="field" id="new-request-reason" name="reason" rows="2" maxlength="1000" required></textarea>
             </x-modal-field>
             @if ($bomId === null)
-                <p class="text-xs text-muted sm:col-span-2">This BOM is not saved yet, so the request will not be linked to it.</p>
+                <p class="text-xs text-muted sm:col-span-2">@term('This BOM is not saved yet, so the request will not be linked to it.')</p>
             @endif
         </div>
 

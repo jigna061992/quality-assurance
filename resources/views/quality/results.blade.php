@@ -3,7 +3,7 @@
     <x-panel>
         <form method="GET" action="{{ route('quality.results') }}" class="flex flex-wrap items-end gap-4 border-b border-line p-4">
             <x-form-field label="Search" name="search" class="min-w-64 flex-1">
-                <input class="field" id="search" type="search" name="search" value="{{ request('search') }}" maxlength="100" placeholder="Work order, customer or product">
+                <input class="field" id="search" type="search" name="search" value="{{ request('search') }}" maxlength="100" placeholder="@term('Work order, customer or product')">
             </x-form-field>
             <x-form-field label="Status" name="status">
                 <select class="field" id="status" name="status">

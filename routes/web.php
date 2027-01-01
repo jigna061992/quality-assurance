@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Controllers\Auth\AccountStatusController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BOMCalculatorController;
 use App\Http\Controllers\BOMController;
 use App\Http\Controllers\BomRoutingController;
+use App\Http\Controllers\ChangeHistoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\InspectionOperationController;
 use App\Http\Controllers\Masters\ItemController;
 use App\Http\Controllers\Masters\MachineController;
@@ -23,9 +28,11 @@ use App\Http\Controllers\Quality\RejectionReportController;
 use App\Http\Controllers\Stock\BatchController;
 use App\Http\Controllers\Stock\IssueController;
 use App\Http\Controllers\Stock\MaterialRequestController;
+use App\Http\Controllers\Stock\OutwardController;
 use App\Http\Controllers\Stock\ReceiptController;
 use App\Http\Controllers\Stock\StockController;
 use App\Http\Controllers\Stock\StockEntryController;
+use App\Http\Controllers\Users\UserController;
 use App\Http\Controllers\WorkOrders\FinishedLotController;
 use App\Http\Controllers\WorkOrders\MaterialIssueController;
 use App\Http\Controllers\WorkOrders\ProductionProgressController;
@@ -40,12 +47,43 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register')->name('register.store');
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:login')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:login')->name('password.update');
 });
 
+// For guests and signed-in users; an account that is not active is stopped before it can choose.
+Route::prefix('demo')->name('demo.')->middleware('demo')->controller(DemoController::class)->group(function () {
+    Route::get('/choose-industry', 'index')->name('industries');
+    Route::post('/choose-industry/{industry}', 'choose')->middleware('throttle:register')->name('choose');
+    Route::post('/reset', 'reset')->middleware(['auth', 'active', 'can:demo.reset'])->name('reset');
+});
+
+// The only pages for an account that is not active.
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/account/status', AccountStatusController::class)->name('account.status');
+});
+
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::view('/profile', 'profile.show')->name('profile');
+
+    Route::prefix('users')->name('users.')->middleware('can:users.manage')->controller(UserController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/active', 'index')->defaults('onlyStatus', 'active')->name('active');
+        Route::get('/inactive', 'index')->defaults('onlyStatus', 'inactive')->name('inactive');
+        Route::get('/{user}', 'show')->whereNumber('user')->name('show');
+        Route::post('/{user}/approve', 'approve')->name('approve');
+        Route::post('/{user}/reject', 'reject')->name('reject');
+        Route::put('/{user}/role', 'updateRole')->name('role');
+        Route::put('/{user}/industry', 'moveToIndustry')->name('industry');
+        Route::post('/{user}/activate', 'activate')->name('activate');
+        Route::post('/{user}/deactivate', 'deactivate')->name('deactivate');
+    });
 
     Route::prefix('boms')->name('boms.')->group(function () {
         Route::get('/', [BOMController::class, 'index'])->middleware('can:boms.view')->name('index');
@@ -57,6 +95,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/{bom}', [BOMController::class, 'show'])->middleware('can:boms.view')->name('show');
             Route::get('/{bom}/edit', [BOMController::class, 'edit'])->middleware('can:boms.update_draft')->name('edit');
             Route::put('/{bom}', [BOMController::class, 'update'])->middleware('can:boms.update_draft')->name('update');
+            Route::get('/{bom}/routing', [BOMController::class, 'editRouting'])->middleware('can:routing.manage')->name('routing.edit');
+            Route::put('/{bom}/routing', [BOMController::class, 'updateRouting'])->middleware('can:routing.manage')->name('routing.update');
             Route::post('/{bom}/activate', [BOMController::class, 'activate'])->middleware('can:boms.activate')->name('activate');
             Route::post('/{bom}/versions', [BOMController::class, 'newVersion'])->middleware('can:boms.create')->name('versions.store');
             Route::get('/{bom}/tree', [BOMController::class, 'tree'])->middleware('can:boms.view_tree')->name('tree');
@@ -102,12 +142,18 @@ Route::middleware('auth')->group(function () {
         Route::middleware('can:stock.manage')->group(function () {
             Route::get('/receive', [ReceiptController::class, 'create'])->name('receive');
             Route::post('/receive', [ReceiptController::class, 'store'])->name('receive.store');
+            Route::middleware('can:work_orders.issue_material')->group(function () {
+                Route::get('/outward', [OutwardController::class, 'create'])->name('outward');
+                Route::post('/outward', [OutwardController::class, 'store'])->name('outward.store');
+            });
             Route::get('/items/{item}/issue', [IssueController::class, 'create'])->whereNumber('item')->name('issue');
             Route::post('/items/{item}/issue', [IssueController::class, 'store'])->name('issue.store');
             Route::post('/batches/{batch}/return', [BatchController::class, 'storeReturn'])->name('batches.return');
             Route::post('/batches/{batch}/adjust', [BatchController::class, 'storeAdjustment'])->name('batches.adjust');
         });
     });
+
+    Route::get('/change-history', ChangeHistoryController::class)->middleware('can:audit.view')->name('change-history');
 
     Route::prefix('material-requests')->name('material-requests.')->controller(MaterialRequestController::class)->group(function () {
         Route::get('/', 'index')->middleware('can:stock.view')->name('index');

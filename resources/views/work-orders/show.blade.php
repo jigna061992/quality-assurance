@@ -17,9 +17,9 @@
     <x-form-errors />
 
     @unless ($order->isDraft())
-        <nav aria-label="Sections of this work order" class="flex flex-wrap gap-2 text-sm">
+        <nav aria-label="@term('Sections of this work order')" class="flex flex-wrap gap-2 text-sm">
             @foreach (['overview' => 'Overview', 'bom' => 'BOM snapshot', 'routing' => 'Routing', 'materials' => 'Materials', 'issues' => 'Issue history', 'progress' => 'Progress', 'lots' => 'Finished lots', 'quality' => 'Quality', 'history' => 'History'] as $anchor => $label)
-                <a href="#{{ $anchor }}" class="rounded-full border border-line bg-surface px-3 py-1 font-medium hover:border-accent hover:text-accent">{{ $label }}</a>
+                <a href="#{{ $anchor }}" class="rounded-full border border-line bg-surface px-3 py-1 font-medium hover:border-accent hover:text-accent">@term($label)</a>
             @endforeach
         </nav>
     @endunless
@@ -30,13 +30,14 @@
             <div><dt class="text-muted">Order type</dt><dd class="pt-1">{{ $order->order_type->label() }}</dd></div>
             <div><dt class="text-muted">Customer</dt><dd class="pt-1">{{ $order->customer_name ?? '–' }}</dd></div>
             <div><dt class="text-muted">Customer order</dt><dd class="pt-1">{{ $order->customer_order_number ?? '–' }}</dd></div>
-            <div><dt class="text-muted">BOM version</dt><dd class="pt-1"><a href="{{ route('boms.show', $order->bom) }}" class="font-medium text-accent hover:underline">{{ $order->bom->number() }}</a></dd></div>
+            <div><dt class="text-muted">@term('BOM version')</dt><dd class="pt-1"><a href="{{ route('boms.show', $order->bom) }}" class="font-medium text-accent hover:underline">{{ $order->bom->number() }}</a></dd></div>
             <div><dt class="text-muted">Priority</dt><dd class="pt-1">{{ $order->priority->label() }}</dd></div>
             <div><dt class="text-muted">Order quantity</dt><dd class="pt-1">{{ Decimal::trim($order->order_quantity) }} {{ $order->unit }}</dd></div>
             <div><dt class="text-muted">Extra quantity</dt><dd class="pt-1">{{ Decimal::trim($order->extra_quantity) }} {{ $order->unit }}</dd></div>
             <div><dt class="text-muted">Planned quantity</dt><dd class="pt-1 font-semibold">{{ Decimal::trim($order->planned_quantity) }} {{ $order->unit }}</dd></div>
             <div><dt class="text-muted">Planned start</dt><dd class="pt-1">{{ $order->start_date->format('d M Y') }}</dd></div>
             <div><dt class="text-muted">Due date</dt><dd @class(['pt-1', 'font-medium text-danger' => $order->isLate()])>{{ $order->due_date->format('d M Y') }}{{ $order->isLate() ? ' (late)' : '' }}</dd></div>
+            <x-custom-values module="work_order" :values="$order->custom_values" />
             @if ($order->shortage_reason)
                 <div class="col-span-full"><dt class="text-muted">Released with a shortage</dt><dd class="max-w-prose pt-1 whitespace-pre-line">{{ $order->shortage_reason }}</dd></div>
             @endif
@@ -68,7 +69,7 @@
         @can('work_orders.release')
             @if ($preview['problem'] === null)
                 <x-panel title="Release">
-                    <form method="POST" action="{{ route('work-orders.release', $order) }}" class="flex flex-col gap-4 p-4" data-confirm="Release {{ $order->number() }}? Its BOM and routing are fixed from then on.">
+                    <form method="POST" action="{{ route('work-orders.release', $order) }}" class="flex flex-col gap-4 p-4" data-confirm="Release {{ $order->number() }}? @term('Its BOM and routing are fixed from then on.')">
                         @csrf
                         <input type="hidden" name="bom_id" value="{{ $preview['bom']->id }}">
                         @if ($preview['isShort'])
@@ -77,8 +78,8 @@
                             </x-form-field>
                         @endif
                         <div class="flex flex-wrap items-center gap-4">
-                            <button class="btn btn-primary">Release work order</button>
-                            <p class="text-sm text-muted">Copies the BOM and routing into the order. Later BOM changes no longer affect it.</p>
+                            <button class="btn btn-primary">@term('Release work order')</button>
+                            <p class="text-sm text-muted">@term('Copies the BOM and routing into the order. Later BOM changes no longer affect it.')</p>
                         </div>
                     </form>
                 </x-panel>
@@ -93,7 +94,7 @@
             <x-slot:actions><span class="text-sm text-muted">Copy of {{ $order->bom->number() }}, made on release</span></x-slot:actions>
             <div class="relative overflow-x-auto">
                 <table class="data-table">
-                    <thead><tr><th scope="col">Material</th><th scope="col" class="numeric">BOM quantity</th><th scope="col" class="numeric">Per</th><th scope="col" class="numeric">Wastage %</th><th scope="col">Used in step</th><th scope="col" class="numeric">Required</th></tr></thead>
+                    <thead><tr><th scope="col">Material</th><th scope="col" class="numeric">@term('BOM quantity')</th><th scope="col" class="numeric">Per</th><th scope="col" class="numeric">Wastage %</th><th scope="col">Used in step</th><th scope="col" class="numeric">Required</th></tr></thead>
                     <tbody>
                         @forelse ($order->materials as $material)
                             <tr>

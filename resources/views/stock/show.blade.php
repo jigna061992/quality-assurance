@@ -4,10 +4,10 @@
         @can('material_requests.create')
             <a href="{{ route('material-requests.create', ['item_id' => $item->id]) }}" class="btn">Create Material Request</a>
         @endcan
-        @can('stock.manage')
+        @if ($item->isActive() && auth()->user()->can('stock.manage'))
             <a href="{{ route('stock.issue', $item) }}" class="btn">Issue</a>
             <a href="{{ route('stock.receive', ['item_id' => $item->id]) }}" class="btn btn-primary">Receive Stock</a>
-        @endcan
+        @endif
     </x-page-header>
 
     <x-panel title="Stock levels">

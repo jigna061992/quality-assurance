@@ -54,7 +54,7 @@ class BOMVersionService
             $this->validation->validateDraft($product, $data['unit'], $data['materials'], $routingSteps);
 
             $bom = Bom::create([
-                ...Arr::only($data, ['product_id', 'base_quantity', 'unit', 'effective_date', 'description']),
+                ...Arr::only($data, ['product_id', 'base_quantity', 'unit', 'effective_date', 'description', 'custom_values']),
                 'version' => $version,
                 'created_by' => $user->id,
                 'updated_by' => $user->id,
@@ -80,7 +80,7 @@ class BOMVersionService
             $routingSteps = $this->withProcessDefaults($data['routing_steps'] ?? []);
             $this->validation->validateDraft($bom->product, $data['unit'], $data['materials'], $routingSteps);
 
-            $bom->fill(Arr::only($data, ['base_quantity', 'unit', 'effective_date', 'description']));
+            $bom->fill(Arr::only($data, ['base_quantity', 'unit', 'effective_date', 'description', 'custom_values']));
             $this->recordFieldChanges($bom, $bom, BomChangeEvent::Updated, $user);
             $bom->updated_by = $user->id;
             $bom->save();
@@ -89,6 +89,29 @@ class BOMVersionService
             $this->syncMaterials($bom, $data['materials'], $user);
 
             return $bom;
+        }, self::TRANSACTION_ATTEMPTS);
+    }
+
+    /**
+     * Change only the routing of a draft. Header and materials stay as they are; a material keeps its
+     * step when that step is renumbered.
+     *
+     * @param  array<int|string, array<string, mixed>>  $steps  Validated UpdateRoutingRequest data.
+     */
+    public function updateRouting(Bom $bom, array $steps, User $user): Bom
+    {
+        return DB::transaction(function () use ($bom, $steps, $user): Bom {
+            $bom = Bom::lockForUpdate()->findOrFail($bom->id);
+            $numbers = collect($steps)->whereNotNull('id')->pluck('step_number', 'id');
+
+            return $this->updateDraft($bom, [
+                ...$bom->only(['base_quantity', 'unit']),
+                'materials' => $bom->items()->get()->map(fn (BomItem $line): array => [
+                    ...$line->only(['id', 'item_id', 'quantity', 'unit', 'wastage_percent']),
+                    'step_number' => $numbers->get($line->routing_step_id),
+                ])->all(),
+                'routing_steps' => $steps,
+            ], $user);
         }, self::TRANSACTION_ATTEMPTS);
     }
 
@@ -105,7 +128,7 @@ class BOMVersionService
             $audit = ['created_by' => $user->id, 'updated_by' => $user->id];
 
             $bom = Bom::create([
-                ...$source->only(['product_id', 'base_quantity', 'unit', 'effective_date', 'description']),
+                ...$source->only(['product_id', 'base_quantity', 'unit', 'effective_date', 'description', 'custom_values']),
                 ...$audit,
                 'version' => $this->nextVersion($product),
             ]);
@@ -347,6 +370,7 @@ class BOMVersionService
             $value instanceof BackedEnum => (string) $value->value,
             $value instanceof DateTimeInterface => $value->format('Y-m-d'),
             is_bool($value) => $value ? 'yes' : 'no',
+            is_array($value) => implode(', ', array_filter($value, filled(...))),
             default => (string) $value,
         };
     }

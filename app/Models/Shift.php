@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RecordStatus;
+use App\Models\Concerns\BelongsToIndustry;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -14,6 +15,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['name', 'start_time', 'end_time', 'break_start', 'break_end', 'working_days', 'status', 'created_by', 'updated_by'])]
 class Shift extends Model
 {
+    use BelongsToIndustry;
+
     protected $attributes = [
         'working_days' => '[1,2,3,4,5,6]',
         'status' => RecordStatus::Active->value,

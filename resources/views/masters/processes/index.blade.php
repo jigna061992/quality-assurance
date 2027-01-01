@@ -13,6 +13,7 @@
                     <tr>
                         <th scope="col">Code</th>
                         <th scope="col">Process</th>
+                        <th scope="col">Category</th>
                         <th scope="col" class="numeric">Setup (min)</th>
                         <th scope="col" class="numeric">Run (min/piece)</th>
                         <th scope="col" class="numeric">Batch (min)</th>
@@ -27,9 +28,10 @@
                         <tr>
                             <td class="whitespace-nowrap">{{ $record->code }}</td>
                             <td class="min-w-32">{{ $record->name }}<p class="text-xs text-muted">{{ $record->description }}</p></td>
+                            <td>{{ $record->category ?? '–' }}</td>
                             <td class="numeric">{{ \App\Support\Decimal::trim($record->default_setup_minutes) }}</td>
                             <td class="numeric">{{ \App\Support\Decimal::trim($record->default_run_minutes_per_piece) }}</td>
-                            <td class="numeric">{{ $record->default_batch_minutes !== null ? \App\Support\Decimal::trim($record->default_batch_minutes) : ($record->is_batch_process ? 'Set per BOM' : '–') }}</td>
+                            <td class="numeric">{{ $record->default_batch_minutes !== null ? \App\Support\Decimal::trim($record->default_batch_minutes) : ($record->is_batch_process ? app(\App\Support\Terminology::class)->translate('Set per BOM') : '–') }}</td>
                             <td>{{ $record->machineGroups()->pluck('name')->join(', ') ?: 'None' }}</td>
                             <td>{{ $record->inspection_required ? 'Required' : '–' }}</td>
                             <td><x-status-badge :status="$record->status" /></td>
@@ -40,7 +42,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="py-10 text-center text-muted">No processes match these filters.</td></tr>
+                        <tr><td colspan="10" class="py-10 text-center text-muted">No processes match these filters.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -1,14 +1,14 @@
 <x-layouts.app title="Bills of Materials">
     <x-page-header subtitle="All products and versions. Open a BOM for its tree, routing and change history.">
         @can('boms.create')
-            <a href="{{ route('boms.create') }}" class="btn btn-primary">New BOM</a>
+            <a href="{{ route('boms.create') }}" class="btn btn-primary">@term('New BOM')</a>
         @endcan
     </x-page-header>
 
     <x-panel>
         <form method="GET" action="{{ route('boms.index') }}" class="grid gap-4 border-b border-line p-4 sm:grid-cols-2 xl:grid-cols-[2fr_2fr_1fr_1fr_auto] xl:items-end">
             <x-form-field label="Search" name="search">
-                <input class="field" id="search" type="search" name="search" value="{{ request('search') }}" maxlength="100" placeholder="BOM number or product">
+                <input class="field" id="search" type="search" name="search" value="{{ request('search') }}" maxlength="100" placeholder="@term('BOM number or product')">
             </x-form-field>
             <x-form-field label="Product" name="product_id">
                 <select class="field" id="product_id" name="product_id">
@@ -41,7 +41,7 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th scope="col">BOM number</th>
+                        <th scope="col">@term('BOM number')</th>
                         <th scope="col">Product</th>
                         <th scope="col" class="numeric">Version</th>
                         <th scope="col" class="numeric">Base qty</th>
@@ -89,7 +89,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="10" class="py-10 text-center text-muted">No BOMs match these filters.</td></tr>
+                        <tr><td colspan="10" class="py-10 text-center text-muted">@term('No BOMs match these filters.')</td></tr>
                     @endforelse
                 </tbody>
             </table>

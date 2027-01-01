@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\BatchStatus;
 use App\Enums\MaterialRequestStatus;
 use App\Enums\StockEntryType;
+use App\Models\AuditLog;
 use App\Models\Item;
 use App\Models\MaterialBatch;
 use App\Models\MaterialRequest;
@@ -22,8 +23,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * The only place that changes stock. Each change locks the item, so that changes to the same
  * material wait for each other, and saves the batch and its stock entry together or not at all.
+ * Batches are read with a lock too: a plain read could still show the quantity from before the wait.
  *
- * @phpstan-type Movement array{submission_key: string, entry_date: string, reference?: ?string, notes?: ?string, work_order_id?: ?int, inspection_id?: ?int}
+ * @phpstan-type Movement array{submission_key: string, entry_date: string, reference?: ?string, notes?: ?string, work_order_id?: ?int, inspection_id?: ?int, requested_quantity?: ?string}
  */
 class MaterialStockService
 {
@@ -43,6 +45,7 @@ class MaterialStockService
 
         try {
             return $this->change($item, $movement, function () use ($item, $data, $movement, $user): MaterialBatch {
+                $this->ensureActive($item, 'item_id');
                 $batch = new MaterialBatch([
                     ...Arr::only($data, ['material_request_id', 'batch_number', 'received_date', 'expiry_date', 'supplier_name', 'purchase_reference']),
                     'item_id' => $item->id,
@@ -74,9 +77,10 @@ class MaterialStockService
     public function issue(Item $item, string $quantity, ?int $batchId, array $movement, User $user): Collection
     {
         return $this->change($item, $movement, function () use ($item, $quantity, $batchId, $movement, $user): Collection {
+            $this->ensureActive($item, 'quantity');
             $batches = $batchId === null
-                ? $item->batches()->usable()->firstExpiryFirst()->get()
-                : $item->batches()->whereKey($batchId)->get();
+                ? $item->batches()->with('item')->usable()->firstExpiryFirst()->lockForUpdate()->get()
+                : $item->batches()->with('item')->whereKey($batchId)->lockForUpdate()->get();
 
             if ($batchId !== null) {
                 $this->ensureIssuable($batches->first());
@@ -120,7 +124,8 @@ class MaterialStockService
     public function issueBatches(Item $item, array $quantities, array $movement, User $user): void
     {
         $this->change($item, $movement, function () use ($item, $quantities, $movement, $user): void {
-            $batches = $item->batches()->with('item')->findMany(array_keys($quantities))->keyBy('id');
+            $this->ensureActive($item, 'quantities');
+            $batches = $item->batches()->with('item')->lockForUpdate()->findMany(array_keys($quantities))->keyBy('id');
 
             foreach ($quantities as $batchId => $quantity) {
                 $batch = $batches->get($batchId);
@@ -146,7 +151,7 @@ class MaterialStockService
     public function receiveFinishedGoods(Item $product, string $batchNumber, string $quantity, array $movement, User $user): StockEntry
     {
         return $this->change($product, $movement, function () use ($product, $batchNumber, $quantity, $movement, $user): StockEntry {
-            $batch = $product->batches()->where('batch_number', $batchNumber)->first();
+            $batch = $product->batches()->where('batch_number', $batchNumber)->lockForUpdate()->first();
 
             if ($batch === null) {
                 $batch = new MaterialBatch(['item_id' => $product->id, 'batch_number' => $batchNumber, 'received_date' => $movement['entry_date'], 'created_by' => $user->id]);
@@ -197,7 +202,11 @@ class MaterialStockService
      */
     public function adjust(MaterialBatch $batch, string $change, array $movement, User $user): StockEntry
     {
-        return $this->changeBatch($batch, $movement, fn (MaterialBatch $batch): StockEntry => $this->record($batch, StockEntryType::Adjusted, $change, $movement, $user));
+        return $this->changeBatch($batch, $movement, function (MaterialBatch $batch) use ($change, $movement, $user): StockEntry {
+            $this->ensureActive($batch->item, 'quantity');
+
+            return $this->record($batch, StockEntryType::Adjusted, $change, $movement, $user);
+        });
     }
 
     /**
@@ -260,7 +269,7 @@ class MaterialStockService
     {
         // Read the batch again after the lock: it may have changed since the page was opened.
         return $this->change($batch->item, $movement, function () use ($batch, $movement, $callback): mixed {
-            $batch = MaterialBatch::with('item')->findOrFail($batch->id);
+            $batch = MaterialBatch::with('item')->lockForUpdate()->findOrFail($batch->id);
 
             if ($movement['entry_date'] < $batch->received_date->format('Y-m-d')) {
                 $this->fail('entry_date', 'The date cannot be before the batch was received.');
@@ -301,16 +310,31 @@ class MaterialStockService
             $this->fail('quantity', 'The batch holds only '.Decimal::trim($batch->available_quantity).' '.$batch->item->unit.'.');
         }
 
-        $batch->forceFill(['available_quantity' => $balance, 'updated_by' => $user->id])->save();
+        $batch->forceFill(['available_quantity' => $balance, 'updated_by' => $user->id]);
+        $old = $batch->exists ? Arr::map(Arr::only($batch->getDirty(), ['available_quantity', 'quality_status']), fn (mixed $value, string $field): mixed => $batch->getRawOriginal($field)) : null;
+        $new = Arr::only($old === null ? $batch->getAttributes() : $batch->getDirty(), ['available_quantity', 'quality_status']);
+        $batch->save();
+        AuditLog::record("stock_{$type->value}", $batch, "{$batch->item->code}, batch {$batch->batch_number}", $old, [...$new, 'quantity' => $quantity, 'reference' => $movement['reference'] ?? null], $user->id);
 
         return $batch->entries()->create([
-            ...Arr::only($movement, ['submission_key', 'entry_date', 'reference', 'notes', 'work_order_id', 'inspection_id']),
+            ...Arr::only($movement, ['submission_key', 'entry_date', 'reference', 'notes', 'work_order_id', 'inspection_id', 'requested_quantity']),
             'item_id' => $batch->item_id,
             'type' => $type,
             'quantity' => $quantity,
             'balance_after' => $balance,
             'created_by' => $user->id,
         ]);
+    }
+
+    /**
+     * A deactivated material takes no new receipts, issues or adjustments. What is already issued can
+     * still come back, and quality control can still change the status of its batches.
+     */
+    private function ensureActive(Item $item, string $field): void
+    {
+        if (! Item::whereKey($item->id)->lockForUpdate()->firstOrFail()->isActive()) {
+            $this->fail($field, "{$item->label()} is deactivated. Activate it in the Item Master first.");
+        }
     }
 
     private function ensureIssuable(?MaterialBatch $batch): void

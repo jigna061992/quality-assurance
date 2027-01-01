@@ -5,24 +5,53 @@
             <a href="{{ route('material-requests.create') }}" class="btn">Create Material Request</a>
         @endcan
         @can('stock.manage')
-            <a href="{{ route('stock.receive') }}" class="btn btn-primary">Receive Stock</a>
+            <a href="{{ route('stock.outward') }}" class="btn">Stock Outward</a>
+            <a href="{{ route('stock.receive') }}" class="btn btn-primary">Stock Inward</a>
         @endcan
     </x-page-header>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+        <x-stat-card label="Total Materials" icon="layers" :href="route('stock.index')" :value="$counts['total']" />
+        <x-stat-card label="Low Stock Materials" icon="package" :href="route('stock.index', ['level' => 'low'])" :value="$counts['low']" note="Below the minimum stock" />
+        <x-stat-card label="Out of Stock Materials" icon="circle-x" :href="route('stock.index', ['level' => 'out'])" :value="$counts['out']" note="No usable stock" />
+    </div>
+
+    @if ($totals->isNotEmpty())
+        <x-panel title="Total stock by unit">
+            <div class="relative overflow-x-auto">
+                <table class="data-table">
+                    <thead><tr><th scope="col">Unit</th><th scope="col" class="numeric">Total available stock</th><th scope="col" class="numeric">Total stock inward</th><th scope="col" class="numeric">Total stock outward</th></tr></thead>
+                    <tbody>
+                        @foreach ($totals as $total)
+                            <tr>
+                                <td>{{ $total->unit }}</td>
+                                <td class="numeric font-semibold">{{ Decimal::trim((string) $total->available) }}</td>
+                                <td class="numeric">{{ Decimal::trim((string) $total->inward) }}</td>
+                                <td class="numeric">{{ Decimal::trim((string) $total->outward) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <p class="border-t border-line px-4 py-3 text-xs text-muted">Outward is the issued quantity less returns. Adjustments are only in the available stock.</p>
+        </x-panel>
+    @endif
 
     <x-panel>
         <form method="GET" action="{{ route('stock.index') }}" class="grid gap-4 border-b border-line p-4 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_auto] xl:items-end">
             <x-form-field label="Search" name="search">
                 <input class="field" id="search" type="search" name="search" value="{{ request('search') }}" maxlength="100" placeholder="Material code or name">
             </x-form-field>
-            <x-form-field label="Show" name="low">
-                <select class="field" id="low" name="low">
+            <x-form-field label="Show" name="level">
+                <select class="field" id="level" name="level">
                     <option value="">All materials</option>
-                    <option value="1" @selected(request('low') === '1')>Low or no usable stock</option>
+                    <option value="low" @selected(request('level') === 'low')>Low stock</option>
+                    <option value="out" @selected(request('level') === 'out')>Out of stock</option>
                 </select>
             </x-form-field>
             <div class="flex gap-2">
                 <button class="btn">Filter</button>
-                @if (request()->hasAny(['search', 'low']))
+                @if (request()->hasAny(['search', 'low', 'level']))
                     <a href="{{ route('stock.index') }}" class="btn border-transparent">Clear</a>
                 @endif
             </div>
@@ -61,9 +90,9 @@
                             <td class="actions">
                                 <div class="flex justify-end gap-x-4">
                                     <a href="{{ route('stock.show', $item) }}" class="font-medium hover:text-accent">View</a>
-                                    @can('stock.manage')
+                                    @if ($item->isActive() && auth()->user()->can('stock.manage'))
                                         <a href="{{ route('stock.issue', $item) }}" class="font-medium hover:text-accent">Issue</a>
-                                    @endcan
+                                    @endif
                                 </div>
                             </td>
                         </tr>

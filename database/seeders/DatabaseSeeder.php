@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RolePermissionSeeder::class,
+            IndustryTemplateSeeder::class,
             SteelBracketMachineGroupSeeder::class,
             SteelBracketMachineTypeSeeder::class,
             SteelBracketProcessSeeder::class,

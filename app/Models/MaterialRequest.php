@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MaterialRequestStatus;
+use App\Models\Concerns\BelongsToIndustry;
 use Database\Factories\MaterialRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class MaterialRequest extends Model
 {
     /** @use HasFactory<MaterialRequestFactory> */
-    use HasFactory;
+    use BelongsToIndustry, HasFactory;
 
     /**
      * @return array<string, string>

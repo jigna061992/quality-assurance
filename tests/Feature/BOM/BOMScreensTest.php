@@ -128,6 +128,6 @@ class BOMScreensTest extends TestCase
         $this->artisan('db:seed', ['--force' => true])->assertSuccessful();
 
         $this->assertDatabaseCount('users', 0);
-        $this->assertDatabaseCount('roles', 6);
+        $this->assertDatabaseCount('roles', 7 * 5);
     }
 }

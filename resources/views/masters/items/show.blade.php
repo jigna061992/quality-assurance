@@ -3,7 +3,7 @@
     <x-page-header :subtitle="$item->type->label()">
         <a href="{{ route('items.index') }}" class="btn">Back to items</a>
         @can('items.manage')
-            <form method="POST" action="{{ route('items.status', $item) }}" @if ($item->isActive()) data-confirm="Deactivate {{ $item->label() }}? It can no longer be selected for new BOMs or receipts." @endif>
+            <form method="POST" action="{{ route('items.status', $item) }}" @if ($item->isActive()) data-confirm="Deactivate {{ $item->label() }}? @term('It can no longer be selected for new BOMs or receipts.')" @endif>
                 @csrf
                 @method('PATCH')
                 <button class="btn">{{ $item->isActive() ? 'Deactivate' : 'Activate' }}</button>
@@ -22,6 +22,14 @@
             <div><dt class="text-muted">Minimum stock level</dt><dd class="pt-1">{{ Decimal::trim($item->minimum_stock) }} {{ $item->unit }}</dd></div>
             <div><dt class="text-muted">Expiry tracking</dt><dd class="pt-1">{{ $item->tracks_expiry ? 'Required' : 'Not required' }}</dd></div>
             <div><dt class="text-muted">Status</dt><dd class="pt-1"><x-status-badge :status="$item->status" /></dd></div>
+            @foreach (['Material type' => $item->material_type, 'Grade' => $item->grade, 'Dimensions' => $item->dimensions(), 'Other dimensions' => $item->other_dimensions] as $label => $value)
+                @if ($value)
+                    <div><dt class="text-muted">{{ $label }}</dt><dd class="pt-1 break-words">{{ $value }}</dd></div>
+                @endif
+            @endforeach
+            @if ($item->specification)
+                <div class="col-span-full"><dt class="text-muted">Specification</dt><dd class="max-w-prose pt-1 whitespace-pre-line">{{ $item->specification }}</dd></div>
+            @endif
             @if ($item->description)
                 <div class="col-span-full"><dt class="text-muted">Description</dt><dd class="max-w-prose pt-1 whitespace-pre-line">{{ $item->description }}</dd></div>
             @endif
@@ -49,7 +57,7 @@
     @can('boms.view')
         <x-panel title="BOMs with this item">
             @if ($boms->isEmpty())
-                <x-empty-state title="No BOMs" icon="network">This item is not used in a BOM yet.</x-empty-state>
+                <x-empty-state title="No BOMs" icon="network">@term('This item is not used in a BOM yet.')</x-empty-state>
             @else
                 <ul class="divide-y divide-line text-sm">
                     @foreach ($boms as $bom)

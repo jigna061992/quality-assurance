@@ -3,8 +3,11 @@
 namespace App\Http\Requests\Quality;
 
 use App\Enums\RecordStatus;
+use App\Models\CustomField;
 use App\Models\FinishedLot;
 use App\Rules\PlainDecimal;
+use App\Support\CustomValues;
+use App\Support\OwnRecord;
 use App\Support\UnitConverter;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -48,10 +51,11 @@ class StoreInspectionRequest extends FormRequest
             'rejected_quantity' => $quantity,
             'rework_step_id' => ['nullable', 'integer'],
             'defects' => ['nullable', 'array', 'max:20'],
-            'defects.*.defect_id' => ['required', 'integer', Rule::exists('defects', 'id')->where('status', RecordStatus::Active->value)],
+            'defects.*.defect_id' => ['required', 'integer', OwnRecord::exists('defects')->where('status', RecordStatus::Active->value)],
             'defects.*.quantity' => ['bail', 'required', 'numeric', 'gt:0', new PlainDecimal(10, 6), $this->wholePieces(...)],
             'defects.*.reason' => ['required', 'string', 'max:1000'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            ...CustomValues::rules(CustomField::QUALITY),
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'correction_reason' => [Rule::requiredIf($this->route('inspection') !== null), 'nullable', 'string', 'max:1000'],
         ];
@@ -62,7 +66,7 @@ class StoreInspectionRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['inspection_plan_id' => 'inspection plan', 'inspected_at' => 'inspection time', 'correction_reason' => 'reason for the correction', 'defects.*.defect_id' => 'defect', 'defects.*.quantity' => 'defect quantity', 'defects.*.reason' => 'rejection reason'];
+        return [...CustomValues::attributes(CustomField::QUALITY), 'inspection_plan_id' => 'inspection plan', 'inspected_at' => 'inspection time', 'correction_reason' => 'reason for the correction', 'defects.*.defect_id' => 'defect', 'defects.*.quantity' => 'defect quantity', 'defects.*.reason' => 'rejection reason'];
     }
 
     /**

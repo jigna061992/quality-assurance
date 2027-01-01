@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToIndustryOfParent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['work_order_step_id', 'machine_id', 'operator_id', 'started_at', 'ended_at', 'accepted_quantity', 'rework_quantity', 'rejected_quantity', 'rework_step_id', 'rework_lot_id', 'finished_lot_id', 'downtime_reason', 'notes', 'reverses_entry_id', 'submission_key', 'created_by'])]
 class ProductionEntry extends Model
 {
+    use BelongsToIndustryOfParent;
+
     /**
      * @return array<string, string>
      */
@@ -107,5 +110,10 @@ class ProductionEntry extends Model
     public function reversal(): HasOne
     {
         return $this->hasOne(self::class, 'reverses_entry_id');
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'workOrder';
     }
 }

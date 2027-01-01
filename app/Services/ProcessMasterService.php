@@ -27,7 +27,12 @@ class ProcessMasterService
         try {
             DB::transaction(function () use ($process, $attributes, $machineTypeIds, $user): void {
                 $process->fill([...$attributes, 'updated_by' => $user->id])->save();
-                $process->machineTypes()->sync($machineTypeIds);
+                $codes = fn (): array => $process->machineTypes()->pluck('code')->all();
+                $before = $codes();
+
+                if (array_filter($process->machineTypes()->sync($machineTypeIds)) !== []) {
+                    $process->audit('machine_types_changed', ['machine_types' => $before], ['machine_types' => $codes()]);
+                }
             });
         } catch (UniqueConstraintViolationException) {
             // The same form was submitted twice at the same moment, so both passed validation.

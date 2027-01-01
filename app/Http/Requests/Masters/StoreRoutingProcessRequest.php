@@ -3,8 +3,8 @@
 namespace App\Http\Requests\Masters;
 
 use App\Enums\RecordStatus;
+use App\Support\OwnRecord;
 use Illuminate\Support\Arr;
-use Illuminate\Validation\Rule;
 
 /**
  * A new process entered on the BOM form: one machine group and one machine type instead
@@ -18,8 +18,8 @@ class StoreRoutingProcessRequest extends ProcessRequest
 
         return [
             ...Arr::except(parent::rules(), ['machine_type_ids', 'machine_type_ids.*']),
-            'machine_group_id' => ['bail', 'required', 'integer', Rule::exists('machine_groups', 'id')->where('status', $active)],
-            'default_machine_type_id' => ['bail', 'required', 'integer', Rule::exists('machine_types', 'id')->where('status', $active)->where('machine_group_id', $this->integer('machine_group_id'))],
+            'machine_group_id' => ['bail', 'required', 'integer', OwnRecord::exists('machine_groups')->where('status', $active)],
+            'default_machine_type_id' => ['bail', 'required', 'integer', OwnRecord::exists('machine_types')->where('status', $active)->where('machine_group_id', $this->integer('machine_group_id'))],
         ];
     }
 

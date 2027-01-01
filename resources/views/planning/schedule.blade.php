@@ -26,9 +26,9 @@
             @endif
 
             <x-panel title="Unscheduled steps">
-                <x-slot:actions><span class="text-sm text-muted">Steps of released work orders</span></x-slot:actions>
+                <x-slot:actions><span class="text-sm text-muted">@term('Steps of released work orders')</span></x-slot:actions>
                 @if ($unscheduled->isEmpty())
-                    <p class="px-4 py-6 text-center text-sm text-muted">No released work order has an unscheduled step.</p>
+                    <p class="px-4 py-6 text-center text-sm text-muted">@term('No released work order has an unscheduled step.')</p>
                 @else
                     <ul class="grid max-h-80 gap-3 overflow-y-auto p-4 sm:grid-cols-2 xl:grid-cols-4">
                         @foreach ($unscheduled as $job)
@@ -119,7 +119,7 @@
             <x-panel title="Scheduled jobs">
                 <div class="relative overflow-x-auto">
                     <table class="data-table">
-                        <thead><tr><th scope="col">Work order</th><th scope="col">Routing step</th><th scope="col">Machine</th><th scope="col" class="numeric">Planned</th><th scope="col" class="numeric">Setup (min)</th><th scope="col" class="numeric">Run (min/piece)</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Due date</th><th scope="col">Status</th></tr></thead>
+                        <thead><tr><th scope="col">@term('Work order')</th><th scope="col">Routing step</th><th scope="col">Machine</th><th scope="col" class="numeric">Planned</th><th scope="col" class="numeric">Setup (min)</th><th scope="col" class="numeric">Run (min/piece)</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Due date</th><th scope="col">Status</th></tr></thead>
                         <tbody>
                             @forelse ($scheduled as $job)
                                 <tr>

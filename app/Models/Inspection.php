@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\InspectionStatus;
+use App\Models\Concerns\BelongsToIndustryOfParent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,9 +17,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * Quantities and results never change afterwards; only the status does, and only completed
  * inspections count for stock, rework and reports.
  */
-#[Fillable(['work_order_id', 'finished_lot_id', 'inspection_plan_id', 'status', 'inspected_quantity', 'accepted_quantity', 'rework_quantity', 'rejected_quantity', 'rework_step_id', 'notes', 'photo_path', 'corrects_inspection_id', 'correction_reason', 'submission_key', 'inspected_by', 'inspected_at', 'decided_by', 'decided_at', 'decision_reason'])]
+#[Fillable(['work_order_id', 'finished_lot_id', 'inspection_plan_id', 'status', 'inspected_quantity', 'accepted_quantity', 'rework_quantity', 'rejected_quantity', 'rework_step_id', 'notes', 'custom_values', 'photo_path', 'corrects_inspection_id', 'correction_reason', 'submission_key', 'inspected_by', 'inspected_at', 'decided_by', 'decided_at', 'decision_reason'])]
 class Inspection extends Model
 {
+    use BelongsToIndustryOfParent;
+
     /**
      * @return array<string, string>
      */
@@ -26,6 +29,7 @@ class Inspection extends Model
     {
         return [
             'inspected_quantity' => 'decimal:6',
+            'custom_values' => 'array',
             'accepted_quantity' => 'decimal:6',
             'rework_quantity' => 'decimal:6',
             'rejected_quantity' => 'decimal:6',
@@ -152,5 +156,10 @@ class Inspection extends Model
     public function inspector(): BelongsTo
     {
         return $this->belongsTo(User::class, 'inspected_by');
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'workOrder';
     }
 }

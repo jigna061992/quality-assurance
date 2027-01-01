@@ -8,8 +8,8 @@
                     <th scope="col">Product</th>
                     <th scope="col">Code</th>
                     <th scope="col">Type</th>
-                    <th scope="col">BOM</th>
-                    <th scope="col">BOM status</th>
+                    <th scope="col">@term('BOM')</th>
+                    <th scope="col">@term('BOM status')</th>
                     <th scope="col">Raw material</th>
                     <th scope="col" class="numeric">Required</th>
                     <th scope="col">Unit</th>
@@ -33,7 +33,7 @@
                                     <p class="text-xs text-muted">{{ $bom->items->count() - $shownMaterials }} more materials</p>
                                 @endif
                             @else
-                                <span class="text-muted">No BOM</span>
+                                <span class="text-muted">@term('No BOM')</span>
                             @endif
                         </td>
                         <td rowspan="{{ $rows }}">@if ($bom)<x-status-badge :status="$bom->status" />@else – @endif</td>

@@ -18,7 +18,7 @@
     </dl>
 
     @if (! $order->isOpenForProduction())
-        <p class="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">Progress cannot be recorded while the work order is {{ $order->status->label() }}.</p>
+        <p class="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">@term('Progress cannot be recorded while the work order is') {{ $order->status->label() }}.</p>
     @elseif (bccomp($flow->totalWaitingAt($step), '0', 6) <= 0)
         <p class="rounded-lg border border-line bg-surface px-4 py-3 text-sm">{{ $flow->stepPercent($step) === 100 ? 'This step is completed.' : 'No pieces wait at this step. The previous step has to accept pieces first.' }}</p>
     @else

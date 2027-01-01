@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ScheduleStatus;
 use App\Enums\WorkOrderStatus;
+use App\Models\Concerns\BelongsToIndustryOfParent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['work_order_step_id', 'machine_id', 'start_at', 'end_at', 'required_minutes', 'status', 'affected_reason', 'created_by', 'updated_by'])]
 class ScheduleSlot extends Model
 {
+    use BelongsToIndustryOfParent;
+
     /**
      * @return array<string, string>
      */
@@ -68,5 +71,10 @@ class ScheduleSlot extends Model
     public function isValid(): bool
     {
         return $this->status === ScheduleStatus::Scheduled;
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'step';
     }
 }

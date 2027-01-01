@@ -34,7 +34,7 @@
                     <select class="field" id="product_id" name="product_id" required>
                         <option value="">Select</option>
                         @foreach ($products as $product)
-                            <option value="{{ $product->id }}" @selected(old('product_id', $order->product_id) == $product->id)>{{ $product->label() }} (BOM version {{ $product->activeBom->version }})</option>
+                            <option value="{{ $product->id }}" @selected(old('product_id', $order->product_id) == $product->id)>{{ $product->label() }} (@term('BOM version') {{ $product->activeBom->version }})</option>
                         @endforeach
                     </select>
                 </x-form-field>
@@ -57,6 +57,7 @@
                 <x-form-field label="Notes (optional)" name="notes" class="sm:col-span-2 xl:col-span-4">
                     <textarea class="field" id="notes" name="notes" rows="2" maxlength="2000">{{ old('notes', $order->notes) }}</textarea>
                 </x-form-field>
+                <x-custom-fields module="work_order" :values="$order->custom_values" />
             </div>
         </x-panel>
 

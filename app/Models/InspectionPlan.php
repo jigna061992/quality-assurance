@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RecordStatus;
+use App\Models\Concerns\BelongsToIndustry;
 use App\Models\Concerns\IsMasterRecord;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['code', 'name', 'item_id', 'description', 'status', 'created_by', 'updated_by'])]
 class InspectionPlan extends Model
 {
-    use IsMasterRecord;
+    use BelongsToIndustry, IsMasterRecord;
 
     protected $attributes = [
         'stage' => 'final',

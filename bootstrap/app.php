@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureDemoMode;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,13 +14,14 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
-            Route::middleware(['web', 'auth'])
+            Route::middleware(['web', 'auth', 'active'])
                 ->prefix('api/v1')
                 ->name('api.')
                 ->group(__DIR__.'/../routes/api.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias(['active' => EnsureAccountIsActive::class, 'demo' => EnsureDemoMode::class]);
         $middleware->redirectUsersTo(fn (): string => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

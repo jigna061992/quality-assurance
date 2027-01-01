@@ -155,6 +155,7 @@ class WorkOrderRulesTest extends WorkOrderTestCase
             'Operator' => [],
             'Inspector' => ['view'],
             'Quality Manager' => ['view'],
+            'Administrator' => [],
         ];
 
         foreach ($allowed as $role => $actions) {

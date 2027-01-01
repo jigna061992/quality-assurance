@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToIndustry;
 use App\Models\Concerns\IsMasterRecord;
+use App\Models\Concerns\RecordsChanges;
 use Database\Factories\ProcessFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,11 +19,11 @@ use Illuminate\Support\Collection;
  * A manufacturing process. Its times are defaults: routing steps copy them when they are
  * added to a BOM, so later changes here never alter an existing routing.
  */
-#[Fillable(['code', 'name', 'description', 'default_machine_type_id', 'default_machine_id', 'default_setup_minutes', 'default_run_minutes_per_piece', 'is_batch_process', 'default_batch_minutes', 'inspection_required', 'inspection_notes', 'status', 'created_by', 'updated_by'])]
+#[Fillable(['code', 'name', 'category', 'description', 'default_machine_type_id', 'default_machine_id', 'default_setup_minutes', 'default_run_minutes_per_piece', 'is_batch_process', 'default_batch_minutes', 'inspection_required', 'inspection_notes', 'status', 'created_by', 'updated_by'])]
 class Process extends Model
 {
     /** @use HasFactory<ProcessFactory> */
-    use HasFactory, IsMasterRecord;
+    use BelongsToIndustry, HasFactory, IsMasterRecord, RecordsChanges;
 
     /**
      * @return array<string, string>

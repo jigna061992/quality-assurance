@@ -9,11 +9,13 @@ use Illuminate\Support\Facades\Route;
  * The sidebar menu. It only lists pages the user may open; the routes themselves enforce
  * the permissions. Pages that are not built yet come from PlannedPages.
  *
- * @phpstan-type MenuItem array{label: string, route: string, active: list<string>, permission: ?string, isPlanned: bool}
+ * @phpstan-type MenuItem array{label: string, route: string, active: list<string>, permission: ?string, isPlanned: bool, group: ?string}
  * @phpstan-type MenuSection array{label: string, icon: string, items: list<MenuItem>, isGroup: bool}
  */
 class Navigation
 {
+    public function __construct(private Terminology $terms) {}
+
     /**
      * Sections with at least one item the user may open.
      *
@@ -21,12 +23,15 @@ class Navigation
      */
     public function sectionsFor(User $user): array
     {
+        // Administrators only see the dashboard and their users; the profile is in the account menu.
+        $isAdministrator = $user->can('users.manage');
+
         return collect($this->menu())
             ->map(fn (array $section): array => [
                 ...$section,
                 'items' => array_values(array_filter(
                     $section['items'],
-                    fn (array $item): bool => $item['permission'] === null || $user->can($item['permission']),
+                    fn (array $item): bool => $item['permission'] === null ? ! $isAdministrator || $item['route'] === 'dashboard' : $user->can($item['permission']),
                 )),
             ])
             ->filter(fn (array $section): bool => $section['items'] !== [])
@@ -62,17 +67,35 @@ class Navigation
             $this->section('Dashboard', 'layout-dashboard', [
                 $this->item('Manufacturing Overview', 'dashboard'),
             ], isGroup: false),
-            $this->section('Items', 'boxes', [
-                $this->item('All Items', 'items.index', 'items.view', ['items.index', 'items.show', 'items.edit']),
-                $this->item('Raw Materials', 'items.raw-materials', 'items.view'),
-                $this->item('Finished Products', 'items.finished-products', 'items.view'),
-                $this->item('Add Item', 'items.create', 'items.manage'),
+            $this->section('Master Items', 'boxes', [
+                ...$this->group('Items', [
+                    $this->item('All Items', 'items.index', 'items.view', ['items.index', 'items.show', 'items.edit']),
+                    $this->item('Add Item', 'items.create', 'items.manage'),
+                    $this->item('Raw Materials', 'items.raw-materials', 'items.view'),
+                    $this->item('Finished Products', 'items.finished-products', 'items.view'),
+                    $this->planned('units.index'),
+                ]),
+                ...$this->group('Machines', [
+                    $this->item('Machine List', 'machines.index', 'machines.view', ['machines.*']),
+                    $this->item('Machine Groups', 'machine-groups.index', 'machines.view', ['machine-groups.*']),
+                    $this->item('Machine Types', 'machine-types.index', 'machines.view', ['machine-types.*']),
+                ]),
+                $this->item('Processes', 'processes.index', 'processes.view', ['processes.*']),
+                $this->item('Change History', 'change-history', 'audit.view'),
+            ]),
+            $this->section('Material Stock', 'package', [
+                $this->item('Stock Overview', 'stock.index', 'stock.view', ['stock.index', 'stock.show', 'stock.issue']),
+                $this->item('Stock Inward', 'stock.receive', 'stock.manage'),
+                $this->item('Stock Outward', 'stock.outward', 'stock.manage'),
+                $this->item('Material Batches', 'stock.batches', 'stock.view', ['stock.batches', 'stock.batches.*']),
+                $this->item('Stock Transactions', 'stock.entries', 'stock.view'),
+                $this->item('Material Requests', 'material-requests.index', 'stock.view', ['material-requests.*']),
             ]),
             $this->section('BOM Management', 'network', [
                 $this->item('BOM List', 'boms.index', 'boms.view', ['boms.index', 'boms.show', 'boms.edit', 'boms.tree']),
                 $this->item('Create BOM', 'boms.create', 'boms.create'),
                 $this->item('Material Calculator', 'boms.calculator', 'boms.calculate'),
-                $this->item('BOM Routing', 'bom-routing.index', 'boms.view'),
+                $this->item('BOM Routing', 'bom-routing.index', 'boms.view', ['bom-routing.index', 'boms.routing.*']),
             ]),
             $this->section('Work Orders', 'clipboard-list', [
                 $this->item('All Work Orders', 'work-orders.index', 'work_orders.view', ['work-orders.index', 'work-orders.show', 'work-orders.edit', 'work-orders.lots.show']),
@@ -82,7 +105,7 @@ class Navigation
                 $this->item('Work Order History', 'work-orders.history', 'work_orders.view'),
             ]),
             $this->section('Production Planning', 'calendar-days', [
-                // Shares the page of Masters > Machines, which is the entry that gets highlighted.
+                // Shares the page of Master Items > Machines > Machine List, which is the entry that gets highlighted.
                 $this->item('Machine Master', 'machines.index', 'machines.view', []),
                 $this->item('Production Calendar', 'planning.calendar', 'planning.view', ['planning.calendar', 'planning.shifts.*']),
                 $this->item('Schedule Board', 'planning.schedule', 'planning.view'),
@@ -97,13 +120,6 @@ class Navigation
                 $this->item('Rejection Report', 'quality.rejection-reports', 'quality.view'),
                 $this->item('Inspection Operations', 'inspection-operations.index', 'inspection_operations.view'),
             ]),
-            $this->section('Material Stock', 'package', [
-                $this->item('Material Stock', 'stock.index', 'stock.view', ['stock.index', 'stock.show', 'stock.issue']),
-                $this->item('Receive Stock', 'stock.receive', 'stock.manage'),
-                $this->item('Material Batches', 'stock.batches', 'stock.view', ['stock.batches', 'stock.batches.*']),
-                $this->item('Stock Transactions', 'stock.entries', 'stock.view'),
-                $this->item('Material Requests', 'material-requests.index', 'stock.view', ['material-requests.*']),
-            ]),
             $this->section('Reports', 'chart-column', [
                 $this->planned('reports.production'),
                 $this->planned('reports.material'),
@@ -111,12 +127,10 @@ class Navigation
                 // Shares the page of Quality Control > Rejection Report.
                 $this->item('Rejection Report', 'quality.rejection-reports', 'quality.view', []),
             ]),
-            $this->section('Masters', 'database', [
-                $this->item('Processes', 'processes.index', 'processes.view', ['processes.*']),
-                $this->item('Machine Groups', 'machine-groups.index', 'machines.view', ['machine-groups.*']),
-                $this->item('Machine Types', 'machine-types.index', 'machines.view', ['machine-types.*']),
-                $this->item('Machines', 'machines.index', 'machines.view', ['machines.*']),
-                $this->planned('units.index'),
+            $this->section('User Management', 'users', [
+                $this->item('All Users', 'users.index', 'users.manage', ['users.index', 'users.show']),
+                $this->item('Active Users', 'users.active', 'users.manage'),
+                $this->item('Inactive Users', 'users.inactive', 'users.manage'),
             ]),
             $this->section('Settings', 'settings', [
                 $this->item('My Profile', 'profile'),
@@ -131,7 +145,18 @@ class Navigation
      */
     private function section(string $label, string $icon, array $items, bool $isGroup = true): array
     {
-        return ['label' => $label, 'icon' => $icon, 'items' => $items, 'isGroup' => $isGroup];
+        return ['label' => $this->terms->translate($label), 'icon' => $icon, 'items' => $items, 'isGroup' => $isGroup];
+    }
+
+    /**
+     * Items that share a submenu of their section. They stay part of the flat item list.
+     *
+     * @param  list<MenuItem>  $items
+     * @return list<MenuItem>
+     */
+    private function group(string $label, array $items): array
+    {
+        return array_map(fn (array $item): array => [...$item, 'group' => $this->terms->translate($label)], $items);
     }
 
     /**
@@ -140,7 +165,7 @@ class Navigation
      */
     private function item(string $label, string $route, ?string $permission = null, ?array $active = null): array
     {
-        return ['label' => $label, 'route' => $route, 'active' => $active ?? [$route], 'permission' => $permission, 'isPlanned' => PlannedPages::has($route)];
+        return ['label' => $this->terms->translate($label), 'route' => $route, 'active' => $active ?? [$route], 'permission' => $permission, 'isPlanned' => PlannedPages::has($route), 'group' => null];
     }
 
     /**

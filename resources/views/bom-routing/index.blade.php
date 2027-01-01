@@ -3,7 +3,7 @@
     <x-panel>
         <div class="relative overflow-x-auto">
             <table class="data-table">
-                <thead><tr><th scope="col">BOM</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Routing</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">@term('BOM')</th><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Routing</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
                 <tbody>
                     @forelse ($boms as $bom)
                         <tr>
@@ -28,12 +28,14 @@
                                 @if ($bom->isDraft())
                                     @can('boms.update_draft')
                                         <a href="{{ route('boms.edit', $bom) }}" class="font-medium hover:text-accent">Edit routing</a>
+                                    @elsecan('routing.manage')
+                                        <a href="{{ route('boms.routing.edit', $bom) }}" class="font-medium hover:text-accent">Edit routing</a>
                                     @endcan
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="py-10 text-center text-muted">No BOM has been created yet.</td></tr>
+                        <tr><td colspan="5" class="py-10 text-center text-muted">@term('No BOM has been created yet.')</td></tr>
                     @endforelse
                 </tbody>
             </table>

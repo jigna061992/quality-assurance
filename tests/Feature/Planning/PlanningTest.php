@@ -289,13 +289,14 @@ class PlanningTest extends WorkOrderTestCase
         $input = ['code' => $cutting->code, 'name' => $cutting->name, 'machine_type_id' => $cutting->machine_type_id, 'availability' => 'maintenance', 'status' => 'active'];
 
         $this->place($order, 'Cutting', '2027-01-05T08:00')->assertOk();
-        $this->as('Planner')->put("/machines/{$cutting->id}", $input)->assertSessionHas('warning');
+        $this->as('Planner')->put("/machines/{$cutting->id}", $input)->assertForbidden();
+        $this->as('Production Manager')->put("/machines/{$cutting->id}", $input)->assertSessionHas('warning');
         $this->assertSame('affected', $status());
         $this->put("/machines/{$cutting->id}", ['availability' => 'available'] + $input);
         $this->assertSame(['affected', MachineAvailability::Available], [$status(), $cutting->refresh()->availability]);
 
         $this->place($order, 'Cutting', '2027-01-05T08:00')->assertOk();
-        $this->patch("/machines/{$cutting->id}/status")->assertSessionHas('warning');
+        $this->as('Production Manager')->patch("/machines/{$cutting->id}/status")->assertSessionHas('warning');
         $this->assertSame('affected', $status());
         $this->patch("/machines/{$cutting->id}/status")->assertSessionMissing('warning');
 
@@ -380,7 +381,7 @@ class PlanningTest extends WorkOrderTestCase
         $this->as('Planner')->deleteJson("/planning/steps/{$this->step($order, 'Cutting')->id}/slot")->assertOk();
 
         // The audit still names the machine.
-        $this->delete("/machines/{$this->machines['Cutting']->id}")->assertSessionHas('error');
+        $this->as('Production Manager')->delete("/machines/{$this->machines['Cutting']->id}")->assertSessionHas('error');
         $this->delete("/machines/{$this->machines['Welding']->id}")->assertSessionHas('success');
         $this->assertDatabaseHas('machines', ['id' => $this->machines['Cutting']->id]);
         $this->assertDatabaseMissing('machines', ['id' => $this->machines['Welding']->id]);

@@ -3,7 +3,7 @@
     <x-panel>
         <div class="relative overflow-x-auto">
             <table class="data-table">
-                <thead><tr><th scope="col">BOM</th><th scope="col">Product</th><th scope="col" class="numeric">Step</th><th scope="col">Process</th><th scope="col">Machine</th><th scope="col">Description</th></tr></thead>
+                <thead><tr><th scope="col">@term('BOM')</th><th scope="col">Product</th><th scope="col" class="numeric">Step</th><th scope="col">Process</th><th scope="col">Machine</th><th scope="col">Description</th></tr></thead>
                 <tbody>
                     @forelse ($steps as $step)
                         <tr>
@@ -21,7 +21,7 @@
                             <td>{{ $step->operation_description ?? '–' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="py-10 text-center text-muted">No active BOM has a step that requires inspection.</td></tr>
+                        <tr><td colspan="6" class="py-10 text-center text-muted">@term('No active BOM has a step that requires inspection.')</td></tr>
                     @endforelse
                 </tbody>
             </table>

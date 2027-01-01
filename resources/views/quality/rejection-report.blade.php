@@ -68,7 +68,7 @@
     <x-panel title="Inspections">
         <div class="relative overflow-x-auto">
             <table class="data-table">
-                <thead><tr><th scope="col">Inspection</th><th scope="col">Work order</th><th scope="col">Lot</th><th scope="col" class="numeric">Inspected</th><th scope="col" class="numeric">Accepted</th><th scope="col" class="numeric">Rework</th><th scope="col" class="numeric">Rejected</th><th scope="col" class="numeric">%</th><th scope="col">Defect</th><th scope="col">Process</th><th scope="col">Machine</th></tr></thead>
+                <thead><tr><th scope="col">Inspection</th><th scope="col">@term('Work order')</th><th scope="col">Lot</th><th scope="col" class="numeric">Inspected</th><th scope="col" class="numeric">Accepted</th><th scope="col" class="numeric">Rework</th><th scope="col" class="numeric">Rejected</th><th scope="col" class="numeric">%</th><th scope="col">Defect</th><th scope="col">Process</th><th scope="col">Machine</th></tr></thead>
                 <tbody>
                     @forelse ($inspections as $inspection)
                         @foreach ($inspection->defects->isEmpty() ? [null] : $inspection->defects as $row)

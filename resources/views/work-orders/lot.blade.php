@@ -1,7 +1,7 @@
 @use('App\Support\Decimal')
 <x-layouts.app :title="$lot->lot_number.' of '.$lot->workOrder->number()">
     <x-page-header subtitle="Traceability from the raw material batches to finished goods stock.">
-        <a href="{{ route('work-orders.show', $lot->workOrder) }}" class="btn">Work order</a>
+        <a href="{{ route('work-orders.show', $lot->workOrder) }}" class="btn">@term('Work order')</a>
         @if (bccomp($lot->pendingQuantity(), '0', 6) > 0 && $lot->undecidedInspection === null)
             @can('quality.inspect')
                 <a href="{{ route('quality.inspect', $lot) }}" class="btn btn-primary">Inspect</a>
@@ -35,7 +35,7 @@
     <x-panel title="Raw material batches">
         <div class="relative overflow-x-auto">
             <table class="data-table">
-                <thead><tr><th scope="col">Batch</th><th scope="col">Material</th><th scope="col" class="numeric">Used in this lot</th><th scope="col">Supplier</th><th scope="col">Issues to the work order</th></tr></thead>
+                <thead><tr><th scope="col">Batch</th><th scope="col">Material</th><th scope="col" class="numeric">Used in this lot</th><th scope="col">Supplier</th><th scope="col">@term('Issues to the work order')</th></tr></thead>
                 <tbody>
                     @foreach ($materials as $batchId => $rows)
                         @php($batch = $rows->first()->batch)

@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\MachineAvailability;
+use App\Models\Concerns\BelongsToIndustry;
 use App\Models\Concerns\IsMasterRecord;
+use App\Models\Concerns\RecordsChanges;
 use Database\Factories\MachineTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class MachineType extends Model
 {
     /** @use HasFactory<MachineTypeFactory> */
-    use HasFactory, IsMasterRecord;
+    use BelongsToIndustry, HasFactory, IsMasterRecord, RecordsChanges;
 
     /**
      * @return array<string, string>

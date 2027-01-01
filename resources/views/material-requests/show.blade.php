@@ -30,7 +30,7 @@
             <div><dt class="text-muted">Accepted stock when requested</dt><dd class="pt-1">{{ Decimal::trim($materialRequest->accepted_stock) }} {{ $unit }}</dd></div>
             <div><dt class="text-muted">Shortage</dt><dd class="pt-1 font-semibold">{{ Decimal::trim($materialRequest->shortage_quantity) }} {{ $unit }}</dd></div>
             <div><dt class="text-muted">Required date</dt><dd class="pt-1">{{ $materialRequest->required_date->format('d M Y') }}</dd></div>
-            <div><dt class="text-muted">Related BOM</dt><dd class="pt-1">
+            <div><dt class="text-muted">@term('Related BOM')</dt><dd class="pt-1">
                 @if ($materialRequest->bom && auth()->user()->can('boms.view'))
                     <a href="{{ route('boms.show', $materialRequest->bom) }}" class="font-medium text-accent hover:underline">{{ $materialRequest->bom->number() }}</a>
                 @else

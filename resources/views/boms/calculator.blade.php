@@ -13,7 +13,7 @@
             </x-form-field>
             <x-form-field label="Active BOM" name="bom_id">
                 <select class="field" id="bom_id" name="bom_id" required data-calculator-bom @error('bom_id') aria-invalid="true" @enderror>
-                    <option value="">Select an active BOM</option>
+                    <option value="">@term('Select an active BOM')</option>
                     @foreach ($activeBoms as $activeBom)
                         <option value="{{ $activeBom->id }}" @selected($selectedBom?->is($activeBom))>{{ $activeBom->number() }}</option>
                     @endforeach
@@ -25,7 +25,7 @@
             <button class="btn btn-primary xl:mt-6">Calculate</button>
         </form>
         @if ($activeBoms->isEmpty())
-            <p class="px-4 pb-4 text-sm text-muted">No product has an active BOM yet. Activate a draft BOM first.</p>
+            <p class="px-4 pb-4 text-sm text-muted">@term('No product has an active BOM yet. Activate a draft BOM first.')</p>
         @endif
     </x-panel>
 
@@ -104,7 +104,7 @@
                                 <td class="numeric">{{ $step['duration'] }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="text-muted">This BOM has no routing steps.</td></tr>
+                            <tr><td colspan="7" class="text-muted">@term('This BOM has no routing steps.')</td></tr>
                         @endforelse
                     </tbody>
                     @if ($productionTime['steps'])

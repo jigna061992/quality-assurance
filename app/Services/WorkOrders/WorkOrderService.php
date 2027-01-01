@@ -12,6 +12,7 @@ use App\Models\WorkOrder;
 use App\Models\WorkOrderStep;
 use App\Support\Decimal;
 use App\Support\ProductionFlow;
+use App\Support\Terminology;
 use App\Support\UnitConverter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -40,7 +41,7 @@ class WorkOrderService
     {
         return DB::transaction(function () use ($data, $user): WorkOrder {
             $order = WorkOrder::create([...$this->attributes($data), 'created_by' => $user->id, 'updated_by' => $user->id]);
-            $this->log($order, null, 'Work order created.', $user);
+            $this->log($order, null, app(Terminology::class)->translate('Work order created.'), $user);
 
             return $order;
         });
@@ -61,8 +62,8 @@ class WorkOrderService
             }
 
             $order->fill($this->attributes($data));
-            $changes = collect($order->getDirty())->map(fn (mixed $value, string $field): string => str_ends_with($field, '_id')
-                ? ucfirst(substr($field, 0, -3)).' changed'
+            $changes = collect($order->getDirty())->map(fn (mixed $value, string $field): string => str_ends_with($field, '_id') || $field === 'custom_values'
+                ? ucfirst(str_replace('_', ' ', preg_replace('/_id$/', '', $field))).' changed'
                 : sprintf('%s: %s to %s', ucfirst(str_replace('_', ' ', $field)), $this->displayValue($order->getRawOriginal($field)), $this->displayValue($value)));
 
             if ($changes->isNotEmpty()) {

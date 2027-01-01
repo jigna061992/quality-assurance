@@ -8,6 +8,7 @@ use App\Http\Requests\Masters\ListItemsRequest;
 use App\Http\Requests\Masters\StoreItemRequest;
 use App\Models\Bom;
 use App\Models\Item;
+use App\Support\CurrentIndustry;
 use App\Support\UnitConverter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -92,6 +93,7 @@ class ItemController extends Controller
             'item' => $item,
             'types' => ItemType::cases(),
             'units' => UnitConverter::units(),
+            'requiresExpiry' => (bool) app(CurrentIndustry::class)->template()?->requiresExpiry(),
             'categories' => $this->categories(),
         ]);
     }

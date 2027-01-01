@@ -2,6 +2,14 @@
 <x-layouts.app :title="$process->exists ? 'Edit '.$process->label() : 'New process'">
     <x-page-header subtitle="Changing default times affects only steps added later. Existing BOM routings keep their times." />
     <x-masters.form :record="$process" prefix="processes">
+        <x-form-field label="Category (optional)" name="category" hint="For example Cutting, Joining or Finishing." class="col-span-full">
+            <input class="field" id="category" name="category" list="categories" value="{{ old('category', $process->category) }}" maxlength="100" autocomplete="off" @error('category') aria-invalid="true" @enderror>
+            <datalist id="categories">
+                @foreach ($categories as $category)
+                    <option value="{{ $category }}"></option>
+                @endforeach
+            </datalist>
+        </x-form-field>
         <x-form-field label="Default setup time (minutes)" name="default_setup_minutes">
             <input class="field" id="default_setup_minutes" name="default_setup_minutes" inputmode="decimal" required value="{{ old('default_setup_minutes', Decimal::trim($process->default_setup_minutes ?? '0')) }}" @error('default_setup_minutes') aria-invalid="true" @enderror>
         </x-form-field>
@@ -57,7 +65,7 @@
                     @error('machine_type_ids')
                         <p class="text-sm text-danger">{{ $message }}</p>
                     @enderror
-                    <p class="text-sm text-muted">Only these types, their groups and their machines can be selected for this process on a BOM.</p>
+                    <p class="text-sm text-muted">@term('Only these types, their groups and their machines can be selected for this process on a BOM.')</p>
                     <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                         @foreach ($machineGroups as $group)
                             <fieldset class="flex flex-col gap-1.5 text-sm">

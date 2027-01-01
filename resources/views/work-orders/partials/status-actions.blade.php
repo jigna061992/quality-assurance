@@ -26,13 +26,13 @@
                                 <textarea class="field" id="reason-{{ $status->value }}" name="reason" rows="2" maxlength="1000" required></textarea>
                             </div>
                         @endif
-                        <div><button @class(['btn', 'btn-primary' => in_array($status, [WorkOrderStatus::Completed, WorkOrderStatus::Closed], true) || $order->status === WorkOrderStatus::OnHold && ! $status->needsReason()])>{{ match (true) {
+                        <div><button @class(['btn', 'btn-primary' => in_array($status, [WorkOrderStatus::Completed, WorkOrderStatus::Closed], true) || $order->status === WorkOrderStatus::OnHold && ! $status->needsReason()])>@term(match (true) {
                             $order->status === WorkOrderStatus::OnHold && ! $status->needsReason() => 'Resume ('.$status->label().')',
                             $status === WorkOrderStatus::OnHold => 'Put on hold',
                             $status === WorkOrderStatus::Cancelled => 'Cancel work order',
                             $status === WorkOrderStatus::Completed => 'Mark as completed',
                             default => 'Close work order',
-                        } }}</button></div>
+                        })</button></div>
                     @endif
                 </form>
             @endforeach

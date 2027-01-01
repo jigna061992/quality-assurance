@@ -26,7 +26,7 @@ export function initMaterialCreation(bomForm) {
 
     const useMaterial = (material) => {
         if (material.status !== 'active' || material.type !== 'material') {
-            const reason = material.status === 'active' ? 'It can be used here once it has an active BOM.' : 'It is inactive, so it cannot be used in a BOM yet.';
+            const reason = material.status === 'active' ? document.querySelector('[data-material-modal]').dataset.needsBom : document.querySelector('[data-material-modal]').dataset.inactive;
             savedMessage.textContent = `${material.label} was saved in the Item Master. ${reason}`;
 
             return;

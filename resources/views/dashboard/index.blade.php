@@ -1,8 +1,12 @@
-<x-layouts.app title="Manufacturing Overview">
+<x-layouts.app :title="$userCounts === null ? 'Manufacturing Overview' : 'Dashboard'">
     <div class="flex flex-col gap-1">
         <h2 class="text-2xl font-semibold text-balance">Welcome Back, {{ auth()->user()->name }}</h2>
-        <p class="text-sm text-muted">Production &amp; Quality Management Overview</p>
+        <p class="text-sm text-muted">{{ $userCounts === null ? 'Production & Quality Management Overview' : 'Users of '.auth()->user()->industryTemplate->name }}</p>
     </div>
+
+    @if ($userCounts !== null)
+        @include('users.partials.count-cards', ['counts' => $userCounts])
+    @endif
 
     @include('dashboard.partials.kpi-cards')
 
@@ -32,7 +36,10 @@
 
     @env(['local', 'testing'])
         @can('work_orders.view')
-            @include('dashboard.partials.demo-example')
+            {{-- The example is about SB-10, so only the industry with that sample product shows it. --}}
+            @if (app(\App\Support\CurrentIndustry::class)->template()?->setting('sample.product.code', 'SB-10') === 'SB-10')
+                @include('dashboard.partials.demo-example')
+            @endif
         @endcan
     @endenv
 </x-layouts.app>

@@ -2,7 +2,7 @@
 @php($inspectedSteps = $bom->routingSteps->where('inspection_required', true))
 <x-layouts.app :title="$bom->number()">
     <x-page-header :subtitle="$bom->product->label()">
-        <a href="{{ route('boms.index') }}" class="btn">Back to BOM List</a>
+        <a href="{{ route('boms.index') }}" class="btn">@term('Back to BOM List')</a>
         @can('boms.view_tree')
             <a href="{{ route('boms.tree', $bom) }}" class="btn">Tree</a>
         @endcan
@@ -11,7 +11,7 @@
                 <a href="{{ route('boms.calculator', ['bom_id' => $bom->id]) }}" class="btn">Material Calculator</a>
             @endcan
         @endif
-        <button type="button" class="btn" data-print>Print BOM</button>
+        <button type="button" class="btn" data-print>@term('Print BOM')</button>
         @can('boms.create')
             <form method="POST" action="{{ route('boms.versions.store', $bom) }}">
                 @csrf
@@ -20,7 +20,9 @@
         @endcan
         @if ($bom->isDraft())
             @can('boms.update_draft')
-                <a href="{{ route('boms.edit', $bom) }}" class="btn">Edit BOM</a>
+                <a href="{{ route('boms.edit', $bom) }}" class="btn">@term('Edit BOM')</a>
+            @elsecan('routing.manage')
+                <a href="{{ route('boms.routing.edit', $bom) }}" class="btn">Edit routing</a>
             @endcan
             @can('boms.activate')
                 @include('boms.partials.activate-form', ['bom' => $bom, 'buttonClass' => 'btn btn-primary'])
@@ -30,7 +32,7 @@
 
     @if ($errors->any())
         <div role="alert" class="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
-            <p class="font-medium">This BOM cannot be activated:</p>
+            <p class="font-medium">@term('This BOM cannot be activated:')</p>
             <ul class="list-disc pl-5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -40,11 +42,11 @@
     @endif
 
     {{-- The page title is in the application header, which is not printed. --}}
-    <h1 class="hidden text-xl font-semibold print:block">Bill of Materials {{ $bom->number() }}</h1>
+    <h1 class="hidden text-xl font-semibold print:block">@term('Bill of Materials') {{ $bom->number() }}</h1>
 
     <x-panel title="BOM header">
         <dl class="grid grid-cols-2 gap-4 p-4 text-sm sm:grid-cols-3 xl:grid-cols-5 print:grid-cols-5">
-            <div><dt class="text-muted">BOM number</dt><dd class="pt-1 font-medium">{{ $bom->number() }}</dd></div>
+            <div><dt class="text-muted">@term('BOM number')</dt><dd class="pt-1 font-medium">{{ $bom->number() }}</dd></div>
             <div><dt class="text-muted">Product name</dt><dd class="pt-1 font-medium">{{ $bom->product->name }}</dd></div>
             <div><dt class="text-muted">Product code</dt><dd class="pt-1">{{ $bom->product->code }}</dd></div>
             <div><dt class="text-muted">Version</dt><dd class="pt-1">{{ $bom->version }}</dd></div>
@@ -53,6 +55,7 @@
             <div><dt class="text-muted">Unit</dt><dd class="pt-1">{{ $bom->unit }}</dd></div>
             <div><dt class="text-muted">Effective date</dt><dd class="pt-1">{{ $bom->effective_date->format('d M Y') }}</dd></div>
             <div><dt class="text-muted">Created by</dt><dd class="pt-1">{{ $bom->creator?->name ?? 'System' }}</dd></div>
+            <x-custom-values module="bom" :values="$bom->custom_values" />
             @if ($bom->description)
                 <div class="col-span-full"><dt class="text-muted">Description</dt><dd class="max-w-prose pt-1 whitespace-pre-line">{{ $bom->description }}</dd></div>
             @endif
@@ -63,12 +66,12 @@
         <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-b-xl bg-line sm:grid-cols-3 xl:grid-cols-5 print:grid-cols-5">
             @foreach (['Total materials' => $bom->items->count(), 'Total routing steps' => $bom->routingSteps->count(), 'Steps with inspection' => $inspectedSteps->count(), 'BOM version' => $bom->version] as $label => $value)
                 <div class="bg-surface px-4 py-3">
-                    <dt class="text-xs text-muted">{{ $label }}</dt>
+                    <dt class="text-xs text-muted">@term($label)</dt>
                     <dd class="text-lg font-semibold tabular-nums">{{ $value }}</dd>
                 </div>
             @endforeach
             <div class="bg-surface px-4 py-3 max-sm:col-span-2 sm:max-xl:col-span-2 print:col-span-1">
-                <dt class="text-xs text-muted">BOM status</dt>
+                <dt class="text-xs text-muted">@term('BOM status')</dt>
                 <dd class="pt-1"><x-status-badge :status="$bom->status" /></dd>
             </div>
         </dl>
@@ -76,7 +79,7 @@
 
     <x-panel title="Material lines">
         @if ($bom->items->isEmpty())
-            <x-empty-state title="No materials" icon="layers">This BOM has no material lines yet.</x-empty-state>
+            <x-empty-state title="No materials" icon="layers">@term('This BOM has no material lines yet.')</x-empty-state>
         @else
             <div class="relative overflow-x-auto">
                 <table class="data-table">
@@ -100,7 +103,7 @@
 
     <x-panel title="Routing steps">
         @if ($bom->routingSteps->isEmpty())
-            <x-empty-state title="No routing steps" icon="network">This BOM has no production steps yet.</x-empty-state>
+            <x-empty-state title="No routing steps" icon="network">@term('This BOM has no production steps yet.')</x-empty-state>
         @else
             <div class="relative overflow-x-auto">
                 <table class="data-table">
@@ -140,7 +143,7 @@
 
     <x-panel title="Quality requirements">
         @if ($inspectedSteps->isEmpty())
-            <x-empty-state title="No inspection required" icon="clipboard-check">No routing step of this BOM is marked for inspection.</x-empty-state>
+            <x-empty-state title="No inspection required" icon="clipboard-check">@term('No routing step of this BOM is marked for inspection.')</x-empty-state>
         @else
             <div class="relative overflow-x-auto">
                 <table class="data-table">

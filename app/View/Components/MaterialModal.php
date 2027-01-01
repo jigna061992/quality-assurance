@@ -4,6 +4,7 @@ namespace App\View\Components;
 
 use App\Enums\ItemType;
 use App\Enums\RecordStatus;
+use App\Support\CurrentIndustry;
 use App\Support\UnitConverter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -24,6 +25,7 @@ class MaterialModal extends Component
         return view('components.material-modal', [
             'types' => [ItemType::Material->value => 'Raw material', ItemType::Product->value => 'Product (subassembly)'],
             'units' => UnitConverter::units(),
+            'requiresExpiry' => (bool) app(CurrentIndustry::class)->template()?->requiresExpiry(),
             'statuses' => RecordStatus::cases(),
         ]);
     }

@@ -8,7 +8,8 @@ use Illuminate\View\View;
 class BomRoutingController extends Controller
 {
     /**
-     * Read-only overview of the routing of every BOM. Routing itself is edited on the BOM form.
+     * Overview of the routing of every BOM. Routing is edited on the BOM form, or on its own page by
+     * users who may not change the materials.
      */
     public function __invoke(): View
     {

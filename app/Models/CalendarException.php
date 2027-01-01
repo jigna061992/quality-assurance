@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CalendarExceptionType;
+use App\Models\Concerns\BelongsToIndustry;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['type', 'machine_id', 'name', 'description', 'start_at', 'end_at', 'created_by', 'updated_by'])]
 class CalendarException extends Model
 {
+    use BelongsToIndustry;
+
     /**
      * @return array<string, string>
      */

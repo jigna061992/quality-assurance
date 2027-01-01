@@ -1,6 +1,6 @@
 <x-panel title="Recent Activities">
     @if ($activities->isEmpty())
-        <x-empty-state title="No activity yet">Changes to BOMs are listed here.</x-empty-state>
+        <x-empty-state title="No activity yet">@term('Changes to BOMs are listed here.')</x-empty-state>
     @else
         <ul class="divide-y divide-line text-sm">
             @foreach ($activities as $activity)

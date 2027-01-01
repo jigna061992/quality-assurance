@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use App\Models\Bom;
+use App\Support\Terminology;
 use Exception;
 use Illuminate\Contracts\Debug\ShouldntReport;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,7 @@ class BomStateException extends Exception implements ShouldntReport
 {
     public function __construct(private Bom $bom, string $message)
     {
-        parent::__construct($message);
+        parent::__construct(app(Terminology::class)->translate($message));
     }
 
     public function render(Request $request): JsonResponse|RedirectResponse

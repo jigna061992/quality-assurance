@@ -22,6 +22,7 @@ class ListStockRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'low' => ['nullable', 'boolean'],
+            'level' => ['nullable', Rule::in(['low', 'out'])],
             'batch_status' => ['nullable', Rule::enum(BatchStatus::class)],
             'expiring' => ['nullable', 'boolean'],
             'entry_type' => ['nullable', Rule::enum(StockEntryType::class)],

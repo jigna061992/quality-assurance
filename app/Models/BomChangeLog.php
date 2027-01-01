@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BomChangeEvent;
+use App\Models\Concerns\BelongsToIndustryOfParent;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,8 @@ use LogicException;
 #[Fillable(['changed_by', 'event_type', 'field_name', 'old_value', 'new_value', 'description'])]
 class BomChangeLog extends Model
 {
+    use BelongsToIndustryOfParent;
+
     public const UPDATED_AT = null;
 
     protected static function booted(): void
@@ -46,5 +49,10 @@ class BomChangeLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'changed_by');
+    }
+
+    protected static function industryParent(): string
+    {
+        return 'bom';
     }
 }

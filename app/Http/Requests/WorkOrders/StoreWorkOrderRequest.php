@@ -4,7 +4,9 @@ namespace App\Http\Requests\WorkOrders;
 
 use App\Enums\WorkOrderPriority;
 use App\Enums\WorkOrderType;
+use App\Models\CustomField;
 use App\Rules\PlainDecimal;
+use App\Support\CustomValues;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -32,6 +34,7 @@ class StoreWorkOrderRequest extends FormRequest
             'due_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'priority' => ['required', Rule::enum(WorkOrderPriority::class)],
             'notes' => ['nullable', 'string', 'max:2000'],
+            ...CustomValues::rules(CustomField::WORK_ORDER),
         ];
     }
 
@@ -40,6 +43,6 @@ class StoreWorkOrderRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['product_id' => 'product', 'start_date' => 'planned start date'];
+        return [...CustomValues::attributes(CustomField::WORK_ORDER), 'product_id' => 'product', 'start_date' => 'planned start date'];
     }
 }

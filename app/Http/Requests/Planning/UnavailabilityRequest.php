@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Planning;
 
+use App\Support\OwnRecord;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UnavailabilityRequest extends FormRequest
 {
@@ -16,7 +16,7 @@ class UnavailabilityRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'machine_id' => ['required', 'integer', Rule::exists('machines', 'id')],
+            'machine_id' => ['required', 'integer', OwnRecord::exists('machines')],
             'start_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'end_at' => ['required', 'date_format:Y-m-d\TH:i', 'after:start_at'],
             'reason' => ['required', 'string', 'max:150'],

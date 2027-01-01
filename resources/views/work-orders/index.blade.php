@@ -2,7 +2,7 @@
 <x-layouts.app title="Work Orders">
     <x-page-header subtitle="Production orders for customers and for stock.">
         @can('work_orders.create')
-            <a href="{{ route('work-orders.create') }}" class="btn btn-primary">Create Work Order</a>
+            <a href="{{ route('work-orders.create') }}" class="btn btn-primary">@term('Create Work Order')</a>
         @endcan
     </x-page-header>
 
@@ -56,7 +56,7 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th scope="col">Work order</th>
+                        <th scope="col">@term('Work order')</th>
                         <th scope="col">Customer</th>
                         <th scope="col">Product</th>
                         <th scope="col" class="numeric">Order qty</th>
@@ -90,7 +90,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="py-10 text-center text-muted">No work orders found.</td></tr>
+                        <tr><td colspan="9" class="py-10 text-center text-muted">@term('No work orders found.')</td></tr>
                     @endforelse
                 </tbody>
             </table>

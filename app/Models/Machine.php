@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\MachineAvailability;
+use App\Models\Concerns\BelongsToIndustry;
 use App\Models\Concerns\IsMasterRecord;
+use App\Models\Concerns\RecordsChanges;
 use Database\Factories\MachineFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,11 +16,11 @@ use Illuminate\Support\Facades\DB;
 /**
  * A physical machine in the factory. Its machine group is the group of its type.
  */
-#[Fillable(['machine_type_id', 'code', 'name', 'description', 'capacity', 'capacity_unit', 'availability', 'status', 'created_by', 'updated_by'])]
+#[Fillable(['machine_type_id', 'code', 'name', 'description', 'specifications', 'capacity', 'capacity_unit', 'availability', 'status', 'created_by', 'updated_by'])]
 class Machine extends Model
 {
     /** @use HasFactory<MachineFactory> */
-    use HasFactory, IsMasterRecord;
+    use BelongsToIndustry, HasFactory, IsMasterRecord, RecordsChanges;
 
     /**
      * @return array<string, string>
